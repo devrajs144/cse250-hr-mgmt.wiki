@@ -4,8 +4,8 @@
 
 - [System Overview](System-Overview)
 - [ER Model](ER-Model)
-- [Relational Schema & Normalization](Relational-Schema-and-Normalization)
-- [SQL Implementation & Queries](SQL-Implementation-and-Queries)
+- [Relational Schema](Relational-Schema)
+- [SQL Implementation](SQL-Implementation)
 - [Constraints, Testing & Design Decisions](Constraints-Testing-and-Design-Decisions)
 
 ---
