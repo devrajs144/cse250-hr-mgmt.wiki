@@ -1,6 +1,6 @@
 # HR Management System – Technical Documentation
 
-## 📌 Quick Navigation
+## Quick Navigation
 
 - [System Overview](System-Overview)
 - [ER Model](ER-Model)
