@@ -5,7 +5,7 @@
 - [System Overview](System-Overview)
 - [ER Model](ER-Model)
 - [Relational Schema](Relational-Schema)
-- [SQL Implementation](SQL-Implementation)
+- [Table Documentation](Table-Documentatioon)
 - [Constraints, Testing & Design Decisions](Constraints,-Testing-&-Design-Decisions)
 
 ---
