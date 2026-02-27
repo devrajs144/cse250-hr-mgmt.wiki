@@ -2,218 +2,229 @@
 
 ## 1. Schema Definition
 
-The following relations represent the logical database structure derived from the ER model.  
-All tables are implemented using InnoDB to support referential integrity.
+The following schema represents the implemented relational database structure for the HR Management System.  
+The database is created and managed using MariaDB.
 
 ---
 
-## 1.1 Departments
+## 1.1 Database Initialization
 
 ```sql
-CREATE TABLE Departments (
-    department_id INT AUTO_INCREMENT PRIMARY KEY,
-    department_name VARCHAR(100) NOT NULL,
-    location VARCHAR(100),
-    UNIQUE (department_name)
-) ENGINE=InnoDB;
+CREATE DATABASE IF NOT EXISTS cse250_hr;
+USE cse250_hr;
 ```
 
 ---
 
-## 1.2 Job_Roles
+## 1.2 Departments
 
 ```sql
-CREATE TABLE Job_Roles (
-    role_id INT AUTO_INCREMENT PRIMARY KEY,
-    role_title VARCHAR(100) NOT NULL,
-    role_description TEXT,
-    UNIQUE (role_title)
-) ENGINE=InnoDB;
+CREATE TABLE departments (
+    dept_id INT PRIMARY KEY AUTO_INCREMENT,
+    dept_name VARCHAR(50) NOT NULL
+);
 ```
+
+### Description
+Stores organizational departments.  
+Acts as a parent entity referenced by employees.
 
 ---
 
 ## 1.3 Employees
 
 ```sql
-CREATE TABLE Employees (
-    employee_id INT AUTO_INCREMENT PRIMARY KEY,
-    first_name VARCHAR(50) NOT NULL,
-    last_name VARCHAR(50) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    phone VARCHAR(15),
-    hire_date DATE NOT NULL,
-    department_id INT NOT NULL,
-    role_id INT NOT NULL,
-    FOREIGN KEY (department_id)
-        REFERENCES Departments(department_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-    FOREIGN KEY (role_id)
-        REFERENCES Job_Roles(role_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
+CREATE TABLE employees (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(100) NOT NULL,
+    role VARCHAR(50),
+    dept_id INT,
+    salary DECIMAL(10, 2),
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
 ```
+
+### Description
+Stores employee details and salary information.  
+References departments using a foreign key relationship.
 
 ---
 
-## 1.4 Salaries
+## 1.4 Projects
 
 ```sql
-CREATE TABLE Salaries (
-    salary_id INT AUTO_INCREMENT PRIMARY KEY,
-    employee_id INT NOT NULL,
-    basic_salary DECIMAL(10,2) NOT NULL CHECK (basic_salary >= 0),
-    bonus DECIMAL(10,2) DEFAULT 0 CHECK (bonus >= 0),
-    payment_date DATE NOT NULL,
-    FOREIGN KEY (employee_id)
-        REFERENCES Employees(employee_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
+CREATE TABLE projects (
+    project_id INT PRIMARY KEY AUTO_INCREMENT,
+    project_name VARCHAR(100) NOT NULL,
+    budget DECIMAL(15, 2)
+);
 ```
+
+### Description
+Stores company projects and allocated budgets.  
+Acts as a parent table for employee-project mapping.
 
 ---
 
-## 1.5 Attendance
+## 1.5 Payroll
 
 ```sql
-CREATE TABLE Attendance (
-    attendance_id INT AUTO_INCREMENT PRIMARY KEY,
-    employee_id INT NOT NULL,
-    attendance_date DATE NOT NULL,
-    status VARCHAR(20) NOT NULL CHECK (status IN ('Present','Absent','Leave')),
-    FOREIGN KEY (employee_id)
-        REFERENCES Employees(employee_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-    UNIQUE (employee_id, attendance_date)
-) ENGINE=InnoDB;
+CREATE TABLE payroll (
+    transaction_id INT PRIMARY KEY AUTO_INCREMENT,
+    emp_id INT,
+    payment_date DATE,
+    amount DECIMAL(10, 2),
+    FOREIGN KEY (emp_id) REFERENCES employees(id)
+);
 ```
 
----
-
-## 2. Structural Classification of Tables
-
-The schema is organized into three structural layers:
-
-### 2.1 Master Tables
-- Departments
-- Job_Roles
-
-These contain relatively stable organizational data.
-
-### 2.2 Core Table
-- Employees
-
-Acts as the central relational entity connecting master and transactional data.
-
-### 2.3 Transactional Tables
-- Salaries
-- Attendance
-
-These capture time-dependent operational records.
+### Description
+Maintains payroll transaction records.  
+Supports time-based salary tracking.
 
 ---
 
-## 3. Key Architecture
+## 1.6 Employee_Projects (Junction Table)
 
-### 3.1 Primary Keys
-All tables use surrogate integer primary keys with AUTO_INCREMENT for:
+```sql
+CREATE TABLE employee_projects (
+    emp_id INT,
+    project_id INT,
+    PRIMARY KEY (emp_id, project_id),
+    FOREIGN KEY (emp_id) REFERENCES employees(id),
+    FOREIGN KEY (project_id) REFERENCES projects(project_id)
+);
+```
+
+### Description
+Resolves the many-to-many relationship between employees and projects.  
+Uses a composite primary key.
+
+---
+
+# 2. Relationship Structure
+
+The schema includes the following relationships:
+
+1. departments (1) —— (N) employees  
+2. employees (1) —— (N) payroll  
+3. employees (N) —— (M) projects (via employee_projects)
+
+The employee_projects table eliminates many-to-many redundancy and preserves normalization.
+
+---
+
+# 3. Key Design Analysis
+
+## 3.1 Primary Keys
+All major entities use AUTO_INCREMENT integer primary keys for:
 - Efficient indexing
 - Simplified joins
-- Performance optimization
+- Uniqueness enforcement
 
-### 3.2 Foreign Keys
-Foreign key constraints enforce referential integrity:
+## 3.2 Composite Key
+employee_projects uses a composite primary key:
+(emp_id, project_id)
 
-- Employees.department_id → Departments.department_id
-- Employees.role_id → Job_Roles.role_id
-- Salaries.employee_id → Employees.employee_id
-- Attendance.employee_id → Employees.employee_id
+This ensures:
+- No duplicate employee-project assignments
+- Proper mapping integrity
 
-ON UPDATE CASCADE ensures consistency during key modification.  
-ON DELETE RESTRICT prevents accidental loss of dependent records.
+## 3.3 Foreign Keys
+Foreign keys enforce referential integrity:
 
----
-
-## 4. Functional Dependency Analysis
-
-The following functional dependencies hold:
-
-department_id → department_name, location  
-role_id → role_title, role_description  
-employee_id → first_name, last_name, email, phone, hire_date, department_id, role_id  
-salary_id → employee_id, basic_salary, bonus, payment_date  
-attendance_id → employee_id, attendance_date, status  
-
-All non-key attributes are fully functionally dependent on the primary key of their respective relation.
+- employees.dept_id → departments.dept_id  
+- payroll.emp_id → employees.id  
+- employee_projects.emp_id → employees.id  
+- employee_projects.project_id → projects.project_id  
 
 ---
 
-## 5. Normalization Verification
+# 4. Functional Dependency Analysis
 
-### First Normal Form (1NF)
+dept_id → dept_name  
+
+id → full_name, role, dept_id, salary  
+
+project_id → project_name, budget  
+
+transaction_id → emp_id, payment_date, amount  
+
+(emp_id, project_id) → no non-key attributes  
+
+All tables satisfy full functional dependency on their primary keys.
+
+---
+
+# 5. Normalization Verification
+
+## First Normal Form (1NF)
 - All attributes are atomic.
 - No repeating groups exist.
 
-### Second Normal Form (2NF)
-- No partial dependency (single-column primary keys).
+## Second Normal Form (2NF)
+- No partial dependency exists.
+- Only employee_projects uses a composite key, and it has no additional attributes.
 
-### Third Normal Form (3NF)
-- No transitive dependencies.
-- Descriptive attributes are separated into independent relations.
+## Third Normal Form (3NF)
+- No transitive dependency exists.
+- Department names are separated from employees.
+- Project details are separated from employee records.
 
-The schema satisfies Third Normal Form, eliminating update, insertion, and deletion anomalies.
-
----
-
-## 6. Integrity Enforcement
-
-### Entity Integrity
-Ensured via primary keys.
-
-### Referential Integrity
-Maintained through foreign key constraints.
-
-### Domain Integrity
-Enforced using:
-- Data types
-- NOT NULL constraints
-- CHECK constraints
-- UNIQUE constraints
+The schema satisfies Third Normal Form.
 
 ---
 
-## 7. Indexing Strategy
+# 6. Structural Classification
 
-Primary keys are automatically indexed.
+## Master Tables
+- departments
+- projects
 
-Additional implicit indexes exist for:
-- UNIQUE(email)
-- UNIQUE(department_name)
-- UNIQUE(role_title)
-- UNIQUE(employee_id, attendance_date)
+## Core Table
+- employees
 
-Recommended additional indexes for analytical performance:
+## Transactional Table
+- payroll
+
+## Associative Table
+- employee_projects
+
+---
+
+# 7. Data Integrity Mechanisms
+
+- Primary key enforcement prevents duplicate records.
+- Foreign key constraints maintain referential integrity.
+- NOT NULL constraint applied on critical attributes.
+- Composite key prevents duplicate project allocation.
+
+---
+
+# 8. Query Validation Example
+
+The following query validates relational consistency:
 
 ```sql
-CREATE INDEX idx_employee_department ON Employees(department_id);
-CREATE INDEX idx_salary_employee ON Salaries(employee_id);
-CREATE INDEX idx_attendance_employee ON Attendance(employee_id);
+SELECT e.full_name, d.dept_name, e.role, p.amount AS last_pay
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+JOIN payroll p ON e.id = p.emp_id;
 ```
 
-These indexes improve performance of JOIN and GROUP BY operations.
+This demonstrates:
+- Multi-table join execution
+- Referential integrity correctness
+- Cross-entity data retrieval
 
 ---
 
-## 8. Schema Characteristics
+# 9. Schema Characteristics
 
-- Modular relational structure
-- Clear separation of master and transactional data
-- Strong referential integrity
-- Scalable architecture for future HR modules
-- Query-optimized design
+- Relationally consistent
+- Supports many-to-many mapping
+- Eliminates redundancy
+- Maintains transactional history
+- Designed for scalability and query efficiency
 
-The schema provides a stable and extensible foundation for HR data management and analytical processing.
+The implemented schema provides a structured and normalized HR database suitable for academic DBMS evaluation.
