@@ -83,26 +83,7 @@ Each non-key attribute is fully functionally dependent on its respective primary
 
 ---
 
-## 4. Normalization Proof
-
-### First Normal Form (1NF)
-- All attributes contain atomic values.
-- No repeating columns exist.
-
-### Second Normal Form (2NF)
-- No table contains partial dependency.
-- The composite key table (employee_projects) contains no non-key attributes.
-
-### Third Normal Form (3NF)
-- No transitive dependencies.
-- Department names are separated from employees.
-- Project budgets are stored independently.
-
-The schema satisfies 3NF and minimizes redundancy.
-
----
-
-## 5. Referential Integrity
+## 4. Referential Integrity
 
 Foreign keys ensure:
 
