@@ -5,7 +5,6 @@
 - [System Overview](System-Overview)
 - [ER Model](ER-Model)
 - [Table Documentation](Table-Documentation)
-- [Constraints, Testing & Design Decisions](Constraints,-Testing-&-Design-Decisions)
 
 ---
 
