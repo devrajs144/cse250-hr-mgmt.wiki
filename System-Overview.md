@@ -1,67 +1,80 @@
 # System Overview
 
-## 1. Architectural Perspective
+## 1. System Purpose
 
-The HR Management System is implemented as a relational database system designed using a modular entity-based architecture. The database follows a centralized schema where all HR-related operations are executed through structured SQL queries over interconnected relations.
+The HR Management System is a relational database designed to organize and manage structured information related to employees, departments, projects, and payroll transactions.
 
-The architecture is based on:
+The system models a simplified organizational environment where employees belong to departments, work on projects, and receive salary payments recorded through payroll transactions.
 
-- Relational data model
-- Entity separation based on functional domains
-- Foreign key-driven relationship enforcement
-- Query-oriented data access
+The implementation focuses on relational database design principles rather than application-layer functionality.
 
 ---
 
-## 2. Logical Flow of Data
+## 2. Logical Architecture
 
-The logical flow within the system is:
+The system follows a centralized relational architecture in which:
 
-Department → Employee → Role Assignment  
-Employee → Salary Transactions  
-Employee → Attendance Records  
+- Organizational structure is modeled through departments.
+- Human resources are represented through employees.
+- Operational initiatives are modeled as projects.
+- Financial transactions are recorded through payroll.
+- Cross-functional participation is managed through a many-to-many mapping table.
 
-All operational records originate from the Employee entity and extend into transactional tables such as Salary and Attendance.
-
----
-
-## 3. Data Lifecycle
-
-1. Master data creation:
-   - Departments
-   - Job Roles
-
-2. Employee onboarding:
-   - Employee record creation
-   - Department and Role mapping
-
-3. Transactional activity:
-   - Salary entries per payment cycle
-   - Attendance entries per working day
-
-4. Analytical queries:
-   - Department-wise employee count
-   - Salary aggregation
-   - Attendance summaries
+The employees table acts as the core entity linking structural and transactional components.
 
 ---
 
-## 4. Design Approach
+## 3. Data Relationship Flow
+
+The logical relationship structure is as follows:
+
+Departments (1) → Employees (N)  
+Employees (1) → Payroll (N)  
+Employees (N) ↔ Projects (M)  
+
+The many-to-many relationship between employees and projects is resolved using an associative relation (employee_projects).
+
+---
+
+## 4. Operational Capabilities
+
+The database supports:
+
+- Department-based employee classification
+- Salary storage and comparison
+- Payroll transaction tracking
+- Project allocation mapping
+- Multi-table analytical joins
+
+The schema enables efficient querying across multiple dimensions (organizational, financial, and project-based).
+
+---
+
+## 5. System Boundaries
+
+The database layer includes:
+
+- Table creation with constraints
+- Data population
+- Referential integrity enforcement
+- Multi-table querying
+
+The following are outside the project scope:
+
+- User authentication
+- Payroll tax computation
+- Attendance tracking
+- Performance evaluation modules
+- Web-based dashboards
+
+---
+
+## 6. Design Philosophy
 
 The system design prioritizes:
 
-- High cohesion within tables
-- Low coupling between unrelated entities
-- Referential integrity enforcement
-- Update anomaly prevention
-
----
-
-## 5. Implementation Boundaries
-
-The system strictly operates at the database layer and excludes:
-
-- UI-level validation
-- Business logic enforcement beyond SQL constraints
-- Multi-user concurrency simulation
-- Distributed database management
+- Data normalization
+- Reduction of redundancy
+- Clear separation of entity responsibilities
+- Referential integrity maintenance
+- Scalability for future HR modules
