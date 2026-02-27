@@ -21,7 +21,6 @@ The implementation is limited to relational database design and SQL-based data m
 
 The system focuses on structured storage and retrieval of HR-related data and does not include:
 
-- Frontend user interface  
 - Authentication system  
 - Role-based access control  
 - Payroll automation logic  
