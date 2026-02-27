@@ -1,71 +1,104 @@
 # ER Model
 
-## 1. Conceptual Modeling Strategy
+## 1. Conceptual Modeling Approach
 
-The ER model was constructed using a top-down approach:
+The ER model was designed using a structured conceptual modeling process:
 
-1. Identification of core organizational entities.
-2. Separation of master data and transactional data.
+1. Identification of core business entities.
+2. Classification of master and transactional entities.
 3. Elimination of multi-valued attributes.
-4. Resolution of many-to-many relationships.
+4. Resolution of many-to-many relationships using associative entities.
 
 ---
 
-## 2. Entity Classification
+## 2. Entities and Their Roles
 
-Entities are categorized into:
+### 2.1 Departments
+Represents organizational units within the company.
 
-### A. Master Entities
-- Department
-- Job_Role
+Attributes:
+- dept_id (Primary Key)
+- dept_name
 
-These define static organizational structures.
-
-### B. Core Entity
-- Employee
-
-Acts as the central integration entity.
-
-### C. Transactional Entities
-- Salary
-- Attendance
-
-These capture time-dependent records.
+Relationship:
+One department can have multiple employees.
 
 ---
 
-## 3. Cardinality Analysis
+### 2.2 Employees
+Represents individual employees within the organization.
 
-- Department (1) —— (N) Employee  
-- Job_Role (1) —— (N) Employee  
-- Employee (1) —— (N) Salary  
-- Employee (1) —— (N) Attendance  
+Attributes:
+- id (Primary Key)
+- full_name
+- role
+- salary
+- dept_id (Foreign Key)
 
-No many-to-many relationships exist after normalization.
+Employees serve as the central entity connecting departments, payroll, and projects.
+
+---
+
+### 2.3 Projects
+Represents organizational initiatives or assignments.
+
+Attributes:
+- project_id (Primary Key)
+- project_name
+- budget
+
+Projects participate in a many-to-many relationship with employees.
+
+---
+
+### 2.4 Payroll
+Represents salary payment transactions over time.
+
+Attributes:
+- transaction_id (Primary Key)
+- emp_id (Foreign Key)
+- payment_date
+- amount
+
+This entity captures time-dependent financial records.
+
+---
+
+### 2.5 Employee_Projects (Associative Entity)
+
+Resolves the many-to-many relationship between employees and projects.
+
+Composite Primary Key:
+(emp_id, project_id)
+
+This ensures:
+- No duplicate assignments
+- Accurate relationship mapping
+
+---
+
+## 3. Relationship Analysis
+
+Departments (1) —— (N) Employees  
+Employees (1) —— (N) Payroll  
+Employees (N) —— (M) Projects  
+
+All relationships are implemented via foreign keys.
 
 ---
 
 ## 4. Participation Constraints
 
-- Employee has total participation in Department.
-- Employee has total participation in Job_Role.
-- Salary and Attendance have total participation in Employee.
-- Department and Job_Role have partial participation.
+- Employees have total participation in Departments.
+- Payroll has total participation in Employees.
+- Employee_Projects has total participation in both Employees and Projects.
+- Departments and Projects have partial participation.
 
 ---
 
-## 5. Weak vs Strong Entities
+## 5. ER Model Characteristics
 
-All entities are strong entities since:
-
-- Each has its own primary key.
-- No composite key dependency exists.
-- No identifying relationships are required.
-
----
-
-## 6. ER Design Justification
-
-- Transactional entities were separated to prevent repeating groups.
-- Surrogate keys were used to simplify referencing.
-- Attribute sets were kept atomic to satisfy 1NF.
+- All entities are strong entities.
+- Surrogate keys are used for simplicity.
+- No weak entities exist.
+- All relationships are non-identifying except the associative entity.
