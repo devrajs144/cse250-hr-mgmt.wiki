@@ -5,18 +5,7 @@
 <strong>Project:</strong> CSE250 - Database Management Systems<br>
 <strong>Subject:</strong> TextileQuotation System<br>
 <hr>
-<h2>Table of Contents</h2>
-<ol>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#introduction">Introduction</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#part-1-understanding-es-modules">Part 1: Understanding ES Modules</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#part-2-es-modules-in-practice">Part 2: ES Modules in Practice</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#part-3-introduction-to-vite">Part 3: Introduction to Vite</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#part-4-how-vite-and-es-modules-work-together">Part 4: How Vite and ES Modules Work Together</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#part-5-implementation-guide">Part 5: Implementation Guide</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#part-6-best-practices">Part 6: Best Practices</a></li>
-<li><a href="https://claude.ai/chat/c2aff290-daa9-4381-adef-53eb453a40d0#conclusion">Conclusion</a></li>
-</ol>
-<hr>
+
 <h2>Introduction</h2>
 <p>This wiki documents our group's understanding of <strong>ES Modules</strong> and <strong>Vite Framework</strong> as part of the CSE250 assignment. These technologies represent modern JavaScript development practices that are industry-standard and used in professional development.</p>
 <h3>What Problem Do They Solve?</h3>
