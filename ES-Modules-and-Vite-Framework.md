@@ -1,6 +1,6 @@
 ## Introduction
 
-This wiki documents our group's understanding of **ES Modules** and **Vite Framework** as part of the CSE250 assignment. These technologies represent modern JavaScript development practices that are industry-standard and used in professional development.
+This wiki documents our group's understanding of **ES Modules** and **Vite Framework**. These technologies represent modern JavaScript development practices that are industry-standard and used in professional development.
 
 ### What Problem Do They Solve?
 
