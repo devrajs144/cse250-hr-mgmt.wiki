@@ -1,126 +1,31 @@
-## Introduction
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>ES Modules and Vite Framework - Assignment Submission</h1>
+<p><strong>Group:</strong> HRM Management<br>
+<strong>Project:</strong> CSE250 - Database Management Systems<br>
 
-This wiki documents our group's understanding of **ES Modules** and **Vite Framework**. These technologies represent modern JavaScript development practices that are industry-standard and used in professional development.
-
-### What Problem Do They Solve?
-
-In traditional web development, large projects become difficult to manage:
-- Multiple script files with unclear dependencies
-- Global variables causing naming conflicts
-- Hard to reuse code across projects
-- Slow development cycles with bundlers
-
-ES Modules and Vite solve these problems by providing:
-- Clear code organization
-- Explicit dependencies
-- Code reusability
-- Fast development experience
-
----
-
-## Part 1: Understanding ES Modules
-
-### 1.1 What Are ES Modules?
-
-**ES Modules (ESM)** is the official standard for organizing JavaScript code into separate files that can import and export functionality. Think of it like a library system:
-
-- **Books** = JavaScript files
-- **Sections** = exported functions/classes
-- **Borrowing** = importing from other files
-- **Library catalog** = module dependencies
-
-Before ES Modules, there was no standard way to organize code. Developers had to use workarounds like:
-- **CommonJS** (used in Node.js) - `require()` and `module.exports`
-- **AMD** (Asynchronous Module Definition) - complex syntax
-- **Global variables** - messy and error-prone
-
-ES Modules unified all of this with a single, simple, standardized syntax that works in:
-- Modern web browsers
-- Node.js servers
-- Build tools like Webpack, Rollup, and Vite
-
-### 1.2 Key Characteristics
-
-#### Standardized and Official
-ES Modules were introduced in ECMAScript 2015 (ES6) as the official standard. This means all JavaScript engines (browsers and servers) support it.
-
-#### Works in Modern Browsers
-Modern browsers (Chrome 61+, Firefox 67+, Safari 10.1+) can load and execute ES Modules without any build tools:
-
-```html
-<script type="module" src="app.js"></script>
-```
-
-The browser automatically:
-- Loads `app.js`
-- Parses all import statements
-- Downloads all dependencies
-- Executes modules in correct order
-
-#### Static Structure
-ES Module imports/exports are defined at the top level of a file and cannot be conditional:
-
-```javascript
-// ✓ VALID - Import at top level
-import { helper } from './utils.js';
-
-function myFunction() {
-  helper();
-}
-
-// ✗ INVALID - Conditional import
-if (condition) {
-  import { helper } from './utils.js'; // ERROR!
-}
-
-// ✓ VALID - Dynamic import (special case)
-const module = await import('./utils.js');
-```
-
-**Why is static structure good?**
-- Build tools can analyze code without running it
-- Enables **tree-shaking** (removing unused code)
-- Better performance optimization
-- Clear what code depends on what
-
-#### Isolated Scope
-Each module has its own scope. Variables don't leak into global scope:
-
-```javascript
-// file1.js
-const secretKey = 'abc123'; // Only exists in this file
-export const publicAPI = 'available';
-
-// file2.js
-console.log(publicAPI);  // ✓ Works - it's exported
-console.log(secretKey);  // ✗ Error - not exported
-```
-
-### 1.3 Module vs Script
-
-| Aspect | Script | Module |
-|--------|--------|--------|
-| **Scope** | Global (shared) | Isolated (separate) |
-| **Load** | Synchronous | Asynchronous |
-| **Defer by default** | No | Yes |
-| **Strict mode** | Opt-in | Always on |
-| **This keyword** | Undefined (global) | Undefined (module scope) |
-| **Load same file twice** | Executes twice | Executes once (cached) |
-
----
-
-## Part 2: ES Modules in Practice
-
-### 2.1 Basic Syntax: Export
-
-There are different ways to export code from a module:
-
-#### Named Exports (Multiple Items)
-
-Export multiple related functions or constants:
-
-```javascript
-// math.js
+<hr>
+<h2>1. INTRODUCTION</h2>
+<p>ES Modules and Vite are modern JavaScript technologies used to organize code and speed up development.</p>
+<p><strong>ES Modules:</strong> A way to split code into separate files that import and export from each other.</p>
+<p><strong>Vite:</strong> A tool that makes development super fast (instant updates when you save code).</p>
+<hr>
+<h2>2. WHAT ARE ES MODULES?</h2>
+<h3>2.1 Simple Definition</h3>
+<p>Instead of putting all code in one file, you split it into logical files:</p>
+<ul>
+<li>File 1: Handle API calls</li>
+<li>File 2: Handle UI components</li>
+<li>File 3: Handle utilities</li>
+<li>Main file: Brings everything together</li>
+</ul>
+<p>Each file says:</p>
+<ul>
+<li>"I provide these things" (export)</li>
+<li>"I need these things from other files" (import)</li>
+</ul>
+<h3>2.2 Export (Share Code)</h3>
+<pre><code class="language-javascript">// math.js - This file provides math functions
 export function add(a, b) {
   return a + b;
 }
@@ -128,195 +33,78 @@ export function add(a, b) {
 export function subtract(a, b) {
   return a - b;
 }
+</code></pre>
+<h3>2.3 Import (Use Code)</h3>
+<pre><code class="language-javascript">// app.js - This file uses math functions
+import { add, subtract } from './math.js';
 
-export const PI = 3.14159;
-
-export const mathConstants = {
-  E: 2.71828,
-  GOLDEN_RATIO: 1.618
-};
-```
-
-**When to use:** When a file exports multiple related items that each have their own purpose.
-
-#### Default Export (One Main Item)
-
-Export a single main thing that is the primary export:
-
-```javascript
-// User.js
+console.log(add(5, 3));      // 8
+console.log(subtract(10, 5)); // 5
+</code></pre>
+<h3>2.4 Default Export (One Main Thing)</h3>
+<pre><code class="language-javascript">// User.js
 class User {
-  constructor(name, email) {
+  constructor(name) {
     this.name = name;
-    this.email = email;
-  }
-
-  getInfo() {
-    return `${this.name} (${this.email})`;
   }
 }
 
 export default User;
-```
-
-**When to use:** When a file has one main thing it exports (a class, factory function, or main object).
-
-#### Mixed Exports
-
-Export both a default and named items:
-
-```javascript
-// config.js
-export const appVersion = '1.0.0';
-export const maxConnections = 100;
-
-const settings = {
-  debug: true,
-  timeout: 5000
-};
-
-export default settings;
-```
-
-### 2.2 Basic Syntax: Import
-
-#### Named Imports
-
-Import specific exported items:
-
-```javascript
-// app.js
-import { add, subtract, PI } from './math.js';
-
-console.log(add(10, 5));        // 15
-console.log(subtract(10, 5));   // 5
-console.log(PI);                // 3.14159
-```
-
-#### Import Everything
-
-Import all exports as a namespace:
-
-```javascript
-// app.js
-import * as math from './math.js';
-
-console.log(math.add(10, 5));      // 15
-console.log(math.subtract(10, 5)); // 5
-console.log(math.PI);              // 3.14159
-```
-
-**Benefit:** Keep your imports organized under a single namespace.
-
-#### Default Import
-
-Import the default export:
-
-```javascript
-// app.js
+</code></pre>
+<pre><code class="language-javascript">// app.js
 import User from './User.js';
 
-const user = new User('John', 'john@example.com');
-console.log(user.getInfo()); // John (john@example.com)
-```
-
-#### Mix Default and Named
-
-Import both default and named exports:
-
-```javascript
-// app.js
-import config, { appVersion, maxConnections } from './config.js';
-
-console.log(config.debug);        // true
-console.log(appVersion);          // 1.0.0
-console.log(maxConnections);      // 100
-```
-
-#### Rename on Import
-
-Avoid naming conflicts by renaming imports:
-
-```javascript
-// app.js
-import { add as addition, subtract as subtraction } from './math.js';
-
-console.log(addition(10, 5));      // 15
-console.log(subtraction(10, 5));   // 5
-```
-
-### 2.3 Re-exporting (Barrel Files)
-
-Sometimes you want to group related modules. Create a barrel file that re-exports everything:
-
-```javascript
-// components/index.js (barrel file)
-export { Header } from './Header.js';
-export { Footer } from './Footer.js';
-export { Navigation } from './Navigation.js';
-export { ProductCard } from './ProductCard.js';
-```
-
-Now you can import everything from one place:
-
-```javascript
-// app.js
-import { Header, Footer, Navigation, ProductCard } from './components/index.js';
-// Or shorter:
-import { Header, Footer, Navigation, ProductCard } from './components';
-```
-
-**Benefit:** Much cleaner imports, easier to reorganize code later.
-
-### 2.4 Dynamic Imports
-
-Sometimes you need to load a module conditionally or lazily:
-
-```javascript
-// app.js
-// Load a module only when needed
-async function loadFeature() {
-  const module = await import('./heavy-feature.js');
-  module.init();
-}
-
-// Load when user clicks a button
-document.getElementById('btn-load').addEventListener('click', loadFeature);
-```
-
-**Benefit:** 
-- Smaller initial bundle size
-- Load features only when user needs them
-- Better performance
-
-### 2.5 Real Example: Building a Todo App
-
-#### Step 1: Create Todo Class
-
-```javascript
-// Todo.js
+const person = new User('John');
+console.log(person.name); // John
+</code></pre>
+<hr>
+<h2>3. WHY USE ES MODULES?</h2>
+<h3>Before ES Modules (Problems)</h3>
+<pre><code class="language-html">&lt;script src="helpers.js"&gt;&lt;/script&gt;
+&lt;script src="api.js"&gt;&lt;/script&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;
+</code></pre>
+<p><strong>Issues:</strong></p>
+<ul>
+<li>Order matters (if wrong order = crash)</li>
+<li>All variables global (conflicts)</li>
+<li>Hard to know what each file needs</li>
+<li>Can't reuse in other projects</li>
+</ul>
+<h3>After ES Modules (Benefits)</h3>
+<pre><code class="language-html">&lt;script type="module" src="app.js"&gt;&lt;/script&gt;
+</code></pre>
+<p><strong>Benefits:</strong></p>
+<ul>
+<li>✓ Clear what each file needs</li>
+<li>✓ No global variables</li>
+<li>✓ Order doesn't matter</li>
+<li>✓ Reusable code</li>
+<li>✓ Industry standard</li>
+</ul>
+<hr>
+<h2>4. REAL EXAMPLE: TODO APP</h2>
+<h3>File Structure</h3>
+<pre><code>project/
+├── index.html
+├── main.js
+└── modules/
+    ├── todo.js
+    └── todoUI.js
+</code></pre>
+<h3>Code - modules/todo.js</h3>
+<pre><code class="language-javascript">// Create and manage todo items
 export class Todo {
-  constructor(id, title, completed = false) {
+  constructor(id, title) {
     this.id = id;
     this.title = title;
-    this.completed = completed;
+    this.done = false;
   }
 
   complete() {
-    this.completed = true;
-  }
-
-  getStatus() {
-    return this.completed ? '✓' : '○';
+    this.done = true;
   }
 }
-```
-
-#### Step 2: Create Todo List Manager
-
-```javascript
-// TodoList.js
-import { Todo } from './Todo.js';
 
 export class TodoList {
   constructor() {
@@ -327,972 +115,370 @@ export class TodoList {
   add(title) {
     const todo = new Todo(this.nextId++, title);
     this.todos.push(todo);
-    return todo;
   }
 
   remove(id) {
-    this.todos = this.todos.filter(todo => todo.id !== id);
+    this.todos = this.todos.filter(t =&gt; t.id !== id);
   }
 
   complete(id) {
-    const todo = this.todos.find(todo => todo.id === id);
-    if (todo) {
-      todo.complete();
-    }
+    const todo = this.todos.find(t =&gt; t.id === id);
+    if (todo) todo.complete();
   }
 
-  getTodos() {
+  getAll() {
     return this.todos;
   }
-
-  getStats() {
-    const completed = this.todos.filter(t => t.completed).length;
-    const total = this.todos.length;
-    return { completed, total };
-  }
 }
-```
-
-#### Step 3: Create UI Manager
-
-```javascript
-// TodoUI.js
-export function renderTodoList(todoList, containerId) {
+</code></pre>
+<h3>Code - modules/todoUI.js</h3>
+<pre><code class="language-javascript">// Display todos on screen
+export function render(todoList, containerId) {
   const container = document.getElementById(containerId);
-  const todos = todoList.getTodos();
   
-  const html = todos.map(todo => `
-    <div class="todo-item" data-id="${todo.id}">
-      <span class="status">${todo.getStatus()}</span>
-      <span class="title">${todo.title}</span>
-      <button class="delete-btn">×</button>
-    </div>
+  const html = todoList.getAll().map(todo =&gt; `
+    &lt;div class="todo-item" data-id="${todo.id}"&gt;
+      &lt;span&gt;${todo.done ? '✓' : '○'} ${todo.title}&lt;/span&gt;
+      &lt;button class="delete-btn"&gt;Delete&lt;/button&gt;
+    &lt;/div&gt;
   `).join('');
   
   container.innerHTML = html;
-
-  // Setup event listeners
-  container.addEventListener('click', (e) => {
-    const todoItem = e.target.closest('.todo-item');
-    if (!todoItem) return;
+  
+  // Handle clicks
+  container.addEventListener('click', (e) =&gt; {
+    const item = e.target.closest('.todo-item');
+    if (!item) return;
     
-    const id = parseInt(todoItem.dataset.id);
-
-    if (e.target.matches('.status')) {
-      todoList.complete(id);
-      renderTodoList(todoList, containerId);
-    }
-
+    const id = parseInt(item.dataset.id);
+    
     if (e.target.matches('.delete-btn')) {
       todoList.remove(id);
-      renderTodoList(todoList, containerId);
+      render(todoList, containerId);
     }
   });
 }
-
-export function renderStats(todoList, containerId) {
-  const { completed, total } = todoList.getStats();
-  const container = document.getElementById(containerId);
-  container.textContent = `${completed} of ${total} completed`;
-}
-```
-
-#### Step 4: Application Entry Point
-
-```javascript
-// main.js
-import { TodoList } from './TodoList.js';
-import { renderTodoList, renderStats } from './TodoUI.js';
+</code></pre>
+<h3>Code - main.js</h3>
+<pre><code class="language-javascript">// Main application file
+import { TodoList } from './modules/todo.js';
+import { render } from './modules/todoUI.js';
 
 const todoList = new TodoList();
 
-// Add some initial todos
+// Add sample todos
 todoList.add('Learn ES Modules');
 todoList.add('Build a project');
-todoList.add('Deploy application');
+todoList.add('Deploy it');
 
-// Render UI
-renderTodoList(todoList, 'todos-container');
-renderStats(todoList, 'stats-container');
+// Display on screen
+render(todoList, 'todos-container');
 
-// Setup form
-document.getElementById('todo-form').addEventListener('submit', (e) => {
+// Handle add form
+document.getElementById('todo-form').addEventListener('submit', (e) =&gt; {
   e.preventDefault();
   const input = document.getElementById('todo-input');
   todoList.add(input.value);
   input.value = '';
-  renderTodoList(todoList, 'todos-container');
-  renderStats(todoList, 'stats-container');
+  render(todoList, 'todos-container');
 });
-```
-
-#### Step 5: HTML
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Todo App</title>
-  <style>
-    .todo-item { padding: 10px; margin: 5px 0; border: 1px solid #ddd; }
-    .status { cursor: pointer; margin-right: 10px; }
+</code></pre>
+<h3>Code - index.html</h3>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Todo App&lt;/title&gt;
+  &lt;style&gt;
+    .todo-item { padding: 10px; margin: 5px 0; border: 1px solid #ccc; }
     .delete-btn { float: right; }
-  </style>
-</head>
-<body>
-  <h1>My Todo List</h1>
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;My Todos&lt;/h1&gt;
   
-  <form id="todo-form">
-    <input id="todo-input" type="text" placeholder="Add a todo..." required />
-    <button type="submit">Add</button>
-  </form>
+  &lt;form id="todo-form"&gt;
+    &lt;input id="todo-input" type="text" placeholder="Add todo..." required /&gt;
+    &lt;button type="submit"&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
   
-  <div id="stats-container"></div>
-  <div id="todos-container"></div>
+  &lt;div id="todos-container"&gt;&lt;/div&gt;
   
-  <!-- Load the app -->
-  <script type="module" src="main.js"></script>
-</body>
-</html>
-```
-
----
-
-## Part 3: Introduction to Vite
-
-### 3.1 What is Vite?
-
-**Vite** (French for "fast") is a modern frontend build tool that makes web development significantly faster. It's created by Evan You, the creator of Vue.js.
-
-### 3.2 The Problem Vite Solves
-
-#### Traditional Development Workflow (Slow)
-
-```
-You write code
+  &lt;!-- Load app with ES Module --&gt;
+  &lt;script type="module" src="main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<hr>
+<h2>5. WHAT IS VITE?</h2>
+<h3>5.1 Simple Explanation</h3>
+<p>Vite is a tool that makes web development fast.</p>
+<p><strong>Without Vite:</strong></p>
+<pre><code>You save code
+    ↓ (wait 8 seconds)
+Bundler recreates entire bundle
     ↓
-Tool bundles entire project (30+ seconds)
+Browser reloads
     ↓
-Serves bundle to browser
+Your testing state is lost
+</code></pre>
+<p><strong>With Vite:</strong></p>
+<pre><code>You save code
+    ↓ (instant &lt; 50ms)
+Browser updates only that file
     ↓
-You make one change
-    ↓
-Tool rebundles everything (5-10 seconds)
-    ↓
-Browser reloads entire page
-    ↓
-You lose your testing state 😞
-```
-
-**Result:** 30% coding time, 70% waiting
-
-#### Vite Development Workflow (Fast)
-
-```
-You write code
-    ↓
-Vite serves source files directly (no bundling)
-    ↓
-Browser loads files instantly
-    ↓
-You make one change
-    ↓
-Vite sends only that file (< 50ms)
-    ↓
-Browser updates only that module (HMR)
-    ↓
-Your testing state is preserved 😊
-```
-
-**Result:** 99% coding time, 1% waiting
-
-### 3.3 Key Technologies Behind Vite
-
-#### Native ES Modules in Browser
-
-Modern browsers understand ES Modules natively:
-
-```html
-<script type="module" src="app.js"></script>
-```
-
-The browser:
-1. Loads `app.js`
-2. Finds import statements
-3. Downloads dependencies
-4. Executes in order
-
-No bundling needed!
-
-#### esbuild for Fast Compilation
-
-When Vite needs to compile TypeScript, JSX, or other formats, it uses **esbuild** written in Go, which is 10-100x faster than JavaScript bundlers.
-
-#### Rollup for Production
-
-For production builds, Vite uses **Rollup** to:
-- Bundle modules efficiently
-- Tree-shake unused code
-- Minify code
-- Optimize assets
-
-### 3.4 Development Server Features
-
-#### Instant Server Start
-
-```bash
-$ npm run dev
-✓ built in 89ms
-Local:   http://localhost:5173/
-```
-
-No matter how large your project, the server starts instantly because Vite doesn't bundle anything initially.
-
-#### Hot Module Replacement (HMR)
-
-When you save a file, Vite:
-1. Detects the change
-2. Compiles only that file
-3. Sends update to browser
-4. Updates only that module in-memory
-5. **Application state is preserved**
-
-This is vastly superior to full page reload because your form doesn't clear, your scroll position doesn't reset, and you don't lose testing progress.
-
-#### Smart Dependency Caching
-
-```
-First run:
-  Vite pre-bundles node_modules/ using esbuild
-  Caches the result
-  
-Subsequent runs:
-  Uses cached bundles
-  Much faster!
-
-When dependencies change:
-  Automatically re-bundles
-  You don't have to do anything
-```
-
-### 3.5 Production Build
-
-For production, Vite creates optimized bundles:
-
-```bash
-$ npm run build
-
-✓ 1234 modules transformed.
-✓ built in 2.34s
-
-dist/
+Testing state preserved
+</code></pre>
+<h3>5.2 Key Features</h3>
+<ol>
+<li><strong>Instant Server Start</strong> - &lt; 1 second</li>
+<li><strong>Hot Module Replacement (HMR)</strong> - Changes appear instantly</li>
+<li><strong>Optimized Builds</strong> - Production code is tiny and fast</li>
+</ol>
+<h3>5.3 How It Works</h3>
+<p><strong>Development:</strong></p>
+<ul>
+<li>Browser loads ES Modules directly</li>
+<li>No bundling (saves time)</li>
+<li>Only changed files sent to browser</li>
+</ul>
+<p><strong>Production:</strong></p>
+<ul>
+<li>Bundles and optimizes code</li>
+<li>Minifies (reduces size)</li>
+<li>Removes unused code</li>
+</ul>
+<hr>
+<h2>6. SETUP VITE</h2>
+<h3>Step 1: Create Project</h3>
+<pre><code class="language-bash">npm create vite@latest my-app -- --template vanilla
+cd my-app
+npm install
+</code></pre>
+<h3>Step 2: File Structure</h3>
+<pre><code>my-app/
 ├── index.html
-└── assets/
-    ├── index-abc123.js (minified)
-    ├── style-def456.css (minified)
-    └── logo-ghi789.png (optimized)
-```
-
-The build process:
-- **Code splitting:** Breaks code into chunks
-- **Tree shaking:** Removes unused code
-- **Minification:** Reduces file size
-- **Asset optimization:** Optimizes images, fonts, etc.
-
----
-
-## Part 4: How Vite and ES Modules Work Together
-
-### 4.1 The Partnership
-
-ES Modules provide the **foundation** (standard way to organize code).  
-Vite provides the **tools** (fast development and optimized builds).
-
-Together they create an optimal development experience.
-
-### 4.2 Development Mode
-
-In development, Vite acts as a proxy:
-
-```
-Browser (modern, supports ES Modules)
-    ↓ requests /src/main.js
-    ↓
-Vite Dev Server
-    ↓ analyzes imports
-    ↓ compiles if needed
-    ↓ injects HMR client
-    ↓
-Returns ES Module (plain JavaScript file)
-    ↓
-Browser loads and executes natively
-```
-
-**Key insight:** No bundling, just serving and minimal compilation.
-
-### 4.3 Real-World Scenario
-
-Let's say you're building a dashboard with 200+ components.
-
-**With Webpack:**
-```
-Start dev: npm run dev
-⏳ Waiting 45 seconds...
-
-Edit Button.js
-⏳ Waiting 8 seconds to see the change...
-
-Total: Spent 53 seconds waiting just to start and see one change!
-```
-
-**With Vite:**
-```
-Start dev: npm run dev
-⏳ Waiting < 1 second...
-
-Edit Button.js
-✨ Change appears instantly (< 50ms)
-
-Total: Spent 1 second total, can keep coding!
-```
-
-Vite makes you **50x+ more productive**!
-
----
-
-## Part 5: Implementation Guide
-
-### 5.1 How to Use ES Modules in Your Project
-
-#### Step 1: Update HTML
-
-Change your HTML to load a single module:
-
-```html
-<!-- OLD way -->
-<script src="utils.js"></script>
-<script src="api.js"></script>
-<script src="app.js"></script>
-
-<!-- NEW way -->
-<script type="module" src="main.js"></script>
-```
-
-#### Step 2: Organize Files
-
-```
-project/
+├── src/
+│   ├── main.js
+│   └── style.css
+└── vite.config.js (optional)
+</code></pre>
+<h3>Step 3: Start Development</h3>
+<pre><code class="language-bash">npm run dev
+</code></pre>
+<p>Then open browser to <code>http://localhost:5173</code></p>
+<h3>Step 4: Make Changes</h3>
+<p>Edit <code>src/main.js</code> and save. Browser updates instantly!</p>
+<h3>Step 5: Build for Production</h3>
+<pre><code class="language-bash">npm run build
+</code></pre>
+<p>Creates optimized <code>dist/</code> folder.</p>
+<hr>
+<h2>7. HOW TO USE IN YOUR PROJECT</h2>
+<h3>Current Problem</h3>
+<pre><code>frontend/
+├── index.html
+├── api.js (everything mixed)
+├── products.js
+├── form.js
+└── main.js (everything mixed)
+</code></pre>
+<h3>Better Structure</h3>
+<pre><code>frontend/
 ├── index.html
 ├── main.js
-├── modules/
-│   ├── api.js
-│   ├── ui.js
-│   ├── utils.js
-│   └── components/
-│       ├── header.js
-│       ├── footer.js
-│       └── card.js
-└── styles/
-    └── style.css
-```
-
-#### Step 3: Create Modules
-
-**modules/api.js:**
-```javascript
+└── modules/
+    ├── api.js
+    ├── products.js
+    └── form.js
+</code></pre>
+<h3>Implementation</h3>
+<p><strong>index.html:</strong></p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Textile Quotation&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="app"&gt;&lt;/div&gt;
+  &lt;script type="module" src="main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p><strong>modules/api.js:</strong></p>
+<pre><code class="language-javascript">// All API calls here
 export async function getProducts() {
-  const response = await fetch('/api/products');
-  return response.json();
+  const res = await fetch('/api/products');
+  return res.json();
 }
 
 export async function createQuotation(data) {
-  const response = await fetch('/api/quotations', {
+  const res = await fetch('/api/quotations', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  return response.json();
+  return res.json();
 }
-```
-
-**modules/components/header.js:**
-```javascript
-export function renderHeader() {
-  return `
-    <header>
-      <h1>Textile Quotation System</h1>
-      <nav>
-        <a href="#products">Products</a>
-        <a href="#orders">Orders</a>
-      </nav>
-    </header>
-  `;
-}
-```
-
-**main.js:**
-```javascript
-import { getProducts, createQuotation } from './modules/api.js';
-import { renderHeader } from './modules/components/header.js';
-
-// Initialize app
-async function init() {
-  document.body.innerHTML = renderHeader();
+</code></pre>
+<p><strong>modules/products.js:</strong></p>
+<pre><code class="language-javascript">// Display products on screen
+export async function showProducts(api) {
+  const products = await api.getProducts();
   
-  const products = await getProducts();
-  console.log('Products:', products);
+  const html = products.map(p =&gt; `
+    &lt;div class="product" data-id="${p.id}"&gt;
+      &lt;h3&gt;${p.name}&lt;/h3&gt;
+      &lt;p&gt;₹${p.price}&lt;/p&gt;
+      &lt;button&gt;Select&lt;/button&gt;
+    &lt;/div&gt;
+  `).join('');
+  
+  document.getElementById('products').innerHTML = html;
 }
-
-init();
-```
-
-### 5.2 Using Vite with Your Project
-
-#### Installation
-
-```bash
-# Create new Vite project
-npm create vite@latest my-app -- --template vanilla
-
-# Or add to existing project
-npm install -D vite
-```
-
-#### Configuration
-
-Create `vite.config.js`:
-
-```javascript
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  server: {
-    port: 3000,
-    open: true,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true
-      }
-    }
-  },
-  build: {
-    minify: 'terser',
-    sourcemap: false
-  }
-})
-```
-
-#### Running Vite
-
-```bash
-# Development
-npm run dev
-# Opens http://localhost:3000 automatically
-# Changes appear instantly!
-
-# Production build
-npm run build
-# Creates optimized dist/ folder
-
-# Preview production build
-npm run preview
-# Test the built version locally
-```
-
-### 5.3 For Your HRM Project
-
-#### Current Structure
-
-```
-hrmgmt/
-├── frontend/
-│   ├── index.html
-│   ├── api.js (OLD)
-│   ├── products.js (OLD)
-│   ├── form.js (OLD)
-│   ├── main.js (OLD)
-│   └── styles/
-└── backend/
-    ├── server.js
-    └── routes/
-```
-
-#### New Structure with Modules
-
-```
-hrmgmt/
-├── frontend/
-│   ├── index.html (updated with type="module")
-│   ├── main.js (NEW - entry point)
-│   ├── modules/
-│   │   ├── api.js (NEW - all API calls)
-│   │   ├── products.js (NEW - product UI)
-│   │   ├── form.js (NEW - form logic)
-│   │   └── utils.js (NEW - helpers)
-│   └── styles/
-└── backend/
-    ├── server.js
-    └── routes/
-```
-
-#### Example Implementation
-
-**frontend/index.html:**
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Textile Quotation</title>
-  <link rel="stylesheet" href="styles/style.css">
-</head>
-<body>
-  <div id="app"></div>
-  <script type="module" src="main.js"></script>
-</body>
-</html>
-```
-
-**frontend/main.js:**
-```javascript
-import { setupAPI } from './modules/api.js';
-import { setupProducts } from './modules/products.js';
+</code></pre>
+<p><strong>modules/form.js:</strong></p>
+<pre><code class="language-javascript">// Handle quotation form
+export function setupForm(api) {
+  document.getElementById('form').addEventListener('submit', async (e) =&gt; {
+    e.preventDefault();
+    
+    const data = {
+      product_id: document.getElementById('product_id').value,
+      quantity: document.getElementById('quantity').value,
+      customer_name: document.getElementById('customer_name').value
+    };
+    
+    const result = await api.createQuotation(data);
+    alert('Quotation created!');
+  });
+}
+</code></pre>
+<p><strong>main.js:</strong></p>
+<pre><code class="language-javascript">// Bring everything together
+import * as api from './modules/api.js';
+import { showProducts } from './modules/products.js';
 import { setupForm } from './modules/form.js';
 
+// Initialize app
 async function start() {
-  try {
-    // Initialize API
-    const api = setupAPI('http://localhost:5000/api');
-    
-    // Setup UI
-    await setupProducts(api);
-    setupForm(api);
-    
-    console.log('✓ Application ready');
-  } catch (error) {
-    console.error('Error:', error);
-  }
+  await showProducts(api);
+  setupForm(api);
+  console.log('App ready!');
 }
 
 start();
-```
+</code></pre>
+<hr>
+<h2>8. KEY DIFFERENCES</h2>
+<h3>ES Modules vs Old Way</h3>
 
-**frontend/modules/api.js:**
-```javascript
-export function setupAPI(baseURL) {
-  return {
-    products: {
-      async getAll() {
-        const res = await fetch(`${baseURL}/products`);
-        return res.json();
-      },
-      async getById(id) {
-        const res = await fetch(`${baseURL}/products/${id}`);
-        return res.json();
-      }
-    },
-    quotations: {
-      async create(data) {
-        const res = await fetch(`${baseURL}/quotations`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        return res.json();
-      },
-      async getAll() {
-        const res = await fetch(`${baseURL}/quotations`);
-        return res.json();
-      }
-    }
-  };
-}
-```
+Aspect | Old Way | ES Modules
+-- | -- | --
+Multiple scripts | <script src="a.js"></script> | <script type="module" src="main.js"></script>
+Dependencies | Hidden, hard to find | Clear in import statements
+Global variables | All leak globally | Each file has its own scope
+Order matters | Yes, fragile | No, auto-resolved
+Reuse code | Difficult | Easy
 
-**frontend/modules/products.js:**
-```javascript
-export async function setupProducts(api) {
-  const container = document.getElementById('products-container');
-  
-  try {
-    const products = await api.products.getAll();
-    
-    container.innerHTML = products.map(p => `
-      <div class="product-card" data-id="${p.id}">
-        <h3>${p.name}</h3>
-        <p>Code: ${p.code}</p>
-        <p>Price: ₹${p.price}</p>
-        <button class="select-btn">Select</button>
-      </div>
-    `).join('');
-    
-    container.addEventListener('click', (e) => {
-      if (e.target.matches('.select-btn')) {
-        const productId = e.target.closest('.product-card').dataset.id;
-        console.log('Selected:', productId);
-        // Handle selection
-      }
-    });
-  } catch (error) {
-    console.error('Error loading products:', error);
-  }
-}
-```
 
----
-
-## Part 6: Best Practices
-
-### 6.1 Module Organization
-
-**DO:** Organize by feature
-
-```
-features/
-├── products/
-│   ├── ProductList.js
-│   ├── ProductCard.js
-│   └── productApi.js
-├── quotations/
-│   ├── QuotationForm.js
-│   ├── QuotationList.js
-│   └── quotationApi.js
-└── shared/
-    ├── api.js
-    └── utils.js
-```
-
-**DON'T:** Organize by type
-
-```
-components/
-├── Header.js
-├── Footer.js
-└── ProductList.js
-api/
-├── products.js
-├── quotations.js
-└── orders.js
-```
-
-### 6.2 Module Size
-
-Keep modules small and focused:
-
-- **ONE responsibility per module**
-- **Import only what you need**
-- **Export only what others need**
-
-```javascript
-// ✓ GOOD - Small, focused module
-export function formatPrice(price) {
-  return `₹${price.toFixed(2)}`;
-}
-
-// ✗ BAD - Too many responsibilities
-export function formatPrice() { }
-export function formatDate() { }
-export function validateEmail() { }
-export function calculateTax() { }
-// ... 50 more functions
-```
-
-### 6.3 Naming Conventions
-
-| Type | Convention | Example |
-|------|-----------|---------|
-| Module (file) | lowercase | `utils.js`, `user.js` |
-| Class | PascalCase | `User`, `ProductCard` |
-| Function | camelCase | `getUser()`, `formatPrice()` |
-| Constant | UPPER_SNAKE_CASE | `API_URL`, `MAX_RETRIES` |
-| Private variable | leading underscore | `_internalState` |
-
-### 6.4 Avoid Circular Dependencies
-
-**Problem:**
-
-```javascript
-// user.js
-import { getRole } from './role.js';
-
-export function getUser() { }
-
-// role.js
-import { getUser } from './user.js';
-
-export function getRole() { }
-```
-
-This creates a circular dependency and will break.
-
-**Solution:** Extract shared code to a third file
-
-```javascript
-// shared.js
-export function commonLogic() { }
-
-// user.js
-import { commonLogic } from './shared.js';
-export function getUser() { }
-
-// role.js
-import { commonLogic } from './shared.js';
-export function getRole() { }
-```
-
-### 6.5 File Extension Rules
-
-**Always include .js extension:**
-
-```javascript
-// ✓ CORRECT
-import { helper } from './utils.js';
-import User from './User.js';
-import config from './config.json';
-
-// ✗ WRONG
-import { helper } from './utils';
-import User from './User';
-import config from './config';
-```
-
-### 6.6 Using Barrel Files
-
-Group related exports:
-
-```javascript
-// components/index.js
-export { Header } from './Header.js';
-export { Footer } from './Footer.js';
-export { Navigation } from './Navigation.js';
-
-// main.js
-import { Header, Footer, Navigation } from './components';
-```
-
----
-
-## Part 7: Comparison and Benefits
-
-### 7.1 Before ES Modules (Problems)
-
-```javascript
-// OLD script-based approach
-// utils.js - manually included
-function formatDate(date) { }
-function formatPrice(price) { }
-
-// app.js - manually included after utils.js
-function renderUI() {
-  const date = formatDate(new Date());
-  const price = formatPrice(100);
-}
-```
-
-**Problems:**
-- ❌ Global scope pollution
-- ❌ Order matters (fragile)
-- ❌ Hard to know dependencies
-- ❌ Can't reuse in other projects
-- ❌ No tree-shaking
-
-### 7.2 After ES Modules (Solutions)
-
-```javascript
-// utils.js
-export function formatDate(date) { }
-export function formatPrice(price) { }
-
-// app.js
-import { formatDate, formatPrice } from './utils.js';
-
-function renderUI() {
-  const date = formatDate(new Date());
-  const price = formatPrice(100);
-}
-```
-
-**Benefits:**
-- ✅ No global pollution
-- ✅ Order doesn't matter
-- ✅ Clear dependencies
-- ✅ Reusable in other projects
-- ✅ Enables tree-shaking
-
-### 7.3 Development Speed Comparison
-
-| Task | Webpack | Vite |
-|------|---------|------|
-| Start dev server | 45 seconds | < 1 second |
-| See code change | 8 seconds | < 50ms |
-| Build production | 35 seconds | 5 seconds |
-| **Total setup time** | **90+ seconds** | **< 5 seconds** |
-
-Over a typical 8-hour workday with 50 code changes:
-- **Webpack:** ~7 hours coding, ~1 hour waiting
-- **Vite:** ~7.9 hours coding, ~0.1 hours waiting
-
-**Vite saves you 1 hour per workday!**
-
----
-
-## Part 8: Common Mistakes and How to Avoid Them
-
-### 8.1 Forgetting .js Extension
-
-```javascript
-// ✗ WRONG
+<hr>
+<h2>9. COMMON MISTAKES</h2>
+<h3>❌ Mistake 1: Forgetting .js Extension</h3>
+<pre><code class="language-javascript">// WRONG
 import { helper } from './utils';
 
-// ✓ CORRECT
+// CORRECT
 import { helper } from './utils.js';
-```
-
-**Why it matters:** ES Modules require explicit file paths. The browser can't guess what you mean.
-
-### 8.2 Exporting in Wrong Place
-
-```javascript
-// ✗ WRONG - Export inside function
+</code></pre>
+<h3>❌ Mistake 2: Exporting Inside Function</h3>
+<pre><code class="language-javascript">// WRONG
 function setup() {
-  export function helper() { } // ERROR!
+  export function helper() { }
 }
 
-// ✓ CORRECT - Export at top level
+// CORRECT
 export function helper() { }
-
-function setup() {
-  helper();
-}
-```
-
-**Why it matters:** Exports must be at the top level of the module for static analysis.
-
-### 8.3 Mixing Module Styles
-
-```javascript
-// ✗ WRONG - Mixing CommonJS and ES Modules
+</code></pre>
+<h3>❌ Mistake 3: Mixing Module Styles</h3>
+<pre><code class="language-javascript">// WRONG - Don't mix both
 const express = require('express');
 import { helper } from './utils.js';
 
-// ✓ CORRECT - Use one style consistently
+// CORRECT - Use one style
 import express from 'express';
 import { helper } from './utils.js';
-```
+</code></pre>
+<hr>
+<h2>10. WHAT WE LEARNED</h2>
+<h3>ES Modules Provides:</h3>
+<p>✓ Code organization<br>
+✓ Clear dependencies<br>
+✓ No global pollution<br>
+✓ Code reusability<br>
+✓ Industry standard</p>
+<h3>Vite Provides:</h3>
+<p>✓ Fast development (HMR)<br>
+✓ Instant startup<br>
+✓ Optimized production builds<br>
+✓ Simple setup<br>
+✓ Better developer experience</p>
+<h3>Together They:</h3>
+<p>✓ Make code professional<br>
+✓ Speed up development<br>
+✓ Follow industry standards<br>
+✓ Easy to maintain<br>
+✓ Easy to extend</p>
+<hr>
+<h2>11. QUICK REFERENCE</h2>
+<h3>Export Types</h3>
+<pre><code class="language-javascript">// Named export
+export function myFunc() { }
+export const myVar = 5;
 
-**Why it matters:** Each project should use one module system consistently.
+// Default export
+export default MyClass;
 
-### 8.4 Creating Circular Dependencies
+// Both
+export default config;
+export const version = "1.0";
+</code></pre>
+<h3>Import Types</h3>
+<pre><code class="language-javascript">// Named import
+import { func1, func2 } from './file.js';
 
-```javascript
-// ✗ WRONG - Circular dependency
-// user.js imports from role.js
-// role.js imports from user.js
+// Default import
+import MyClass from './file.js';
 
-// ✓ CORRECT - Extract to shared module
-// shared.js has common code
-// user.js imports from shared.js
-// role.js imports from shared.js
-```
+// Everything
+import * as module from './file.js';
 
----
+// Both
+import Config, { setting } from './file.js';
+</code></pre>
+<h3>Vite Commands</h3>
+<pre><code class="language-bash"># Create
+npm create vite@latest my-app -- --template vanilla
 
-## Part 9: Testing and Debugging
+# Development
+npm run dev
 
-### 9.1 Using Browser DevTools
+# Build
+npm run build
 
-When using ES Modules in the browser:
-
-1. Open DevTools (F12)
-2. Go to **Sources** tab
-3. Look for individual module files
-4. Set breakpoints as normal
-5. Source maps work automatically
-
-### 9.2 Console Logging
-
-```javascript
-// Great for debugging modules
-console.log('Module loaded:', import.meta.url);
-
-// Check what's exported
-import * as api from './api.js';
-console.log(api); // Shows all exports
-```
-
-### 9.3 Testing with Node.js
-
-For testing backend ES Modules:
-
-```bash
-# Run with --input-type=module for single file
-node --input-type=module -e "import('./src/app.js').then(m => m.start())"
-
-# Or use test framework like Jest with proper config
-```
-
----
-
-## Conclusion
-
-### Key Takeaways
-
-1. **ES Modules** provide a standard, clean way to organize JavaScript code
-   - Uses `export` and `import` statements
-   - Clear dependencies
-   - Better code reusability
-   - Enables optimizations
-
-2. **Vite** is a modern build tool that leverages ES Modules for fast development
-   - Instant server startup
-   - Lightning-fast HMR
-   - Optimized production builds
-   - Simple configuration
-
-3. **Together**, they create a superior development experience
-   - 50-100x faster than old bundlers
-   - Better code organization
-   - Professional standards
-   - Industry best practices
-
-### For Your HRM Project
-
-You can immediately apply ES Modules to organize your code:
-1. Split code into logical modules
-2. Use clear imports/exports
-3. Remove global variables
-4. Make code more maintainable
-
-In the future, you can add Vite for even faster development.
-
-### Real-World Relevance
-
-These technologies are used in:
-- **Facebook** - Uses modules extensively
-- **Google** - Modern ES Module approach
-- **Netflix** - Vite for fast development
-- **Airbnb** - Module-based architecture
-- **Most modern tech companies** - Industry standard
-
-By understanding ES Modules and Vite, you're learning **professional-grade development practices** that will benefit your entire development career.
-
----
-
-## Resources
-
-**Official Documentation:**
-- [[MDN: JavaScript Modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
-- [[Vite Official Guide](https://vitejs.dev/)](https://vitejs.dev/)
-- [[ECMAScript Standard](https://tc39.es/ecma262/)](https://tc39.es/ecma262/)
-
-**Additional Learning:**
-- Practice creating small projects with ES Modules
-- Experiment with Vite's HMR
-- Read source code of popular projects
-- Follow modern JavaScript tutorials
-
----
-
-
+# Preview
+npm run preview
+</code></pre>
+<hr>
+<h2>12. SUMMARY</h2>
+<p><strong>What:</strong> ES Modules splits code into organized files. Vite makes development fast.</p>
+<p><strong>Why:</strong> Better code organization, faster development, industry standard.</p>
+<p><strong>How:</strong></p>
+<ol>
+<li>Create separate files for different purposes</li>
+<li>Use <code>export</code> to share code</li>
+<li>Use <code>import</code> to use code from other files</li>
+<li>Use Vite for instant updates while developing</li>
+</ol>
+<p><strong>Result:</strong> Professional, maintainable code with fast development experience.</p>
+<hr>
