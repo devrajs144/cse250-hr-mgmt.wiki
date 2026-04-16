@@ -1,235 +1,274 @@
 # Entity Relationships
-  
-## Introduction to Entity Relationships
  
-An **Entity-Relationship (ER) model** is a conceptual representation of the data and its relationships within a system. It forms the blueprint for a relational database schema, defining what data is stored (entities and their attributes) and how different pieces of data connect to each other (relationships).
+## Introduction to Relationships in Relational Databases
  
-In the context of this HR Management System, the ER model identifies four core entities — **Departments**, **Employees**, **Projects**, and **Employee–Project Assignments** — and specifies how they interact. Understanding these relationships is fundamental to:
+A **relationship** in a relational database describes how two or more tables are logically connected through shared key values. Relationships are implemented using **primary keys** (unique identifiers within a table) and **foreign keys** (columns that reference primary keys in another table).
  
-- Writing correct `JOIN` queries across multiple tables
-- Enforcing integrity constraints that reflect real-world business rules
-- Designing the schema to avoid data duplication and update anomalies
-A well-designed ER model maps directly to a relational schema where each entity becomes a table, each attribute becomes a column, and each relationship is implemented through primary and foreign keys.
+Defining relationships correctly is critical because it:
+ 
+- Prevents data duplication across tables
+- Enforces data integrity through referential constraints
+- Enables meaningful JOIN queries to combine data from multiple tables
+- Accurately reflects real-world organizational associations
+In the `cse250_hr` database, there are five tables connected through four foreign key relationships, covering two distinct relationship types: **one-to-many** and **many-to-many**.
  
 ---
  
-## Entities in the System
+## Relationship Types Explained
  
-The following four entities form the conceptual core of the HR database:
+### One-to-One
  
-| Entity | Description | Primary Key |
-|---|---|---|
-| **Department** | Represents an organizational division within the company | `id` |
-| **Employee** | Represents an individual working within a department | `id` |
-| **Project** | Represents an organizational initiative with a defined budget | `id` |
-| **Employee_Project** | Represents the assignment of an employee to a project (junction entity) | Composite (`employee_id`, `project_id`) |
+A **one-to-one** relationship exists when a single record in Table A is associated with exactly one record in Table B, and vice versa. This type is used when a large table is split to separate concerns — for example, storing sensitive employee data in a separate table linked by employee ID.
  
-### Attributes per Entity
+> **In `cse250_hr`:** There are no strict one-to-one relationships in this schema. One-to-one design patterns are documented here for completeness and academic reference.
  
-**Department**
-- `id` — Unique identifier (Primary Key)
-- `name` — Department name (e.g., IT, HR, Finance)
-**Employee**
-- `id` — Unique identifier (Primary Key)
-- `full_name` — Employee's full name
-- `role` — Job title or designation
-- `department_id` — Foreign key referencing `departments.id`
-- `salary` — Monthly or annual compensation amount
-**Project**
-- `id` — Unique identifier (Primary Key)
-- `project_name` — Descriptive name of the project
-- `budget` — Allocated budget in INR (₹)
-**Employee_Project** (Junction Entity)
-- `employee_id` — Foreign key referencing `employees.id`
-- `project_id` — Foreign key referencing `projects.id`
----
- 
-## Relationship Types
- 
-### One-to-One Relationships
- 
-A **one-to-one (1:1)** relationship exists when each record in Table A is associated with at most one record in Table B, and vice versa.
- 
-In this schema, a strict one-to-one relationship is not explicitly modelled as a separate design pattern. However, a conceptual one-to-one analogy exists:
- 
-- Each employee record has exactly one salary record embedded within it (the `salary` column). In more complex systems, compensation data would be separated into its own table, creating an explicit 1:1 relationship between employees and their salary profiles.
-**When one-to-one relationships are used in practice:**
-- Storing sensitive data (e.g., social security numbers, bank account details) in a separate secured table while keeping general employee data in a primary table.
-- Optional data extensions — data that not every entity record will have.
----
- 
-### One-to-Many Relationships
- 
-A **one-to-many (1:N)** relationship exists when one record in Table A can be associated with multiple records in Table B, but each record in Table B is associated with at most one record in Table A.
- 
-**In this schema:**
- 
-> **One Department → Many Employees**
- 
-A single department (e.g., IT) can employ many individuals. However, each employee belongs to exactly one department at a time.
- 
-**Implementation:**
- 
-The `department_id` column in the `employees` table is a foreign key that points back to the `departments` table. This is the canonical way to implement a one-to-many relationship in a relational database — the foreign key always lives on the "many" side of the relationship.
- 
-```sql
--- The employees table holds the FK on the "many" side
-employees.department_id → departments.id
+**Example pattern:**
+```
+employees(id) ←——→ employee_profile(emp_id)
+    [one]                  [one]
 ```
  
-**Real-World Implication:**
- 
-If a company reorganizes and merges two departments, only the `departments` table needs updating. All employees automatically reflect the change once their `department_id` foreign key is updated — no duplication of department data occurs.
- 
 ---
  
-### Many-to-Many Relationships
+### One-to-Many
  
-A **many-to-many (M:N)** relationship exists when one record in Table A can be associated with multiple records in Table B, AND each record in Table B can also be associated with multiple records in Table A.
+A **one-to-many** relationship exists when a single record in Table A can be associated with **multiple records** in Table B, but each record in Table B references only one record in Table A.
  
-**In this schema:**
+This is the most common relationship type in relational databases and is implemented by placing a **foreign key** in the "many" side table that references the primary key of the "one" side table.
  
-> **Many Employees ↔ Many Projects**
- 
-A single employee (e.g., Aarav Sharma) may be assigned to multiple projects simultaneously. At the same time, a single project (e.g., Cloud Migration) may involve multiple employees from different departments.
- 
-**Why a Direct Foreign Key Cannot Model This:**
- 
-If we placed a `project_id` column directly in the `employees` table, each employee could only be assigned to a single project. Conversely, if we placed an `employee_id` directly in the `projects` table, each project could only have one employee. Neither approach handles the true many-to-many nature of the relationship.
- 
-**Implementation — Junction Table:**
- 
-The `employee_projects` table resolves this by storing one row per unique employee–project pairing:
- 
-```sql
-CREATE TABLE employee_projects (
-    employee_id INT NOT NULL,
-    project_id  INT NOT NULL,
-    PRIMARY KEY (employee_id, project_id),
-    FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE,
-    FOREIGN KEY (project_id)  REFERENCES projects(id)  ON DELETE CASCADE
-);
+**General Pattern:**
+```
+Parent Table (one) ←————→ Child Table (many)
+  primary key                 foreign key
 ```
  
-Each row in this table represents exactly one assignment. The composite primary key `(employee_id, project_id)` guarantees that the same employee cannot be assigned to the same project more than once.
+**In `cse250_hr`, two one-to-many relationships exist:**
  
-**Sample Data:**
- 
-| employee_id | project_id |
+| Relationship | Description |
 |---|---|
-| 1 | 1 |
-| 1 | 2 |
-| 4 | 1 |
-| 6 | 3 |
-| 8 | 1 |
+| `departments` → `employees` | One department can have many employees |
+| `employees` → `payroll` | One employee can have many payroll transactions |
  
-This data indicates that employee 1 is assigned to both Project 1 and Project 2, while Project 1 has three different employees assigned to it.
+---
+ 
+### Many-to-Many
+ 
+A **many-to-many** relationship exists when multiple records in Table A can be associated with multiple records in Table B, and vice versa.
+ 
+Relational databases **cannot directly represent** many-to-many relationships between two tables. Instead, this relationship is resolved by introducing a **junction table** (also called a bridge table or associative entity) that contains foreign keys referencing both parent tables.
+ 
+**General Pattern:**
+```
+Table A ←————→ Junction Table ←————→ Table B
+ (many)     FK_A     FK_B             (many)
+```
+ 
+**In `cse250_hr`, one many-to-many relationship exists:**
+ 
+| Relationship | Junction Table |
+|---|---|
+| `employees` ↔ `projects` | `employee_projects` |
+ 
+An employee can be assigned to multiple projects. A project can have multiple employees assigned to it. The `employee_projects` table records each unique `(employee_id, project_id)` pair along with the `assigned_date`.
  
 ---
  
 ## Cardinality and Why It Matters
  
-**Cardinality** describes the numerical nature of a relationship between two entities — specifically, how many instances of one entity can relate to how many instances of another. It is one of the most critical aspects of ER modelling because it directly determines:
+**Cardinality** defines the numerical nature of a relationship — specifically, how many records on one side of a relationship can correspond to how many records on the other side.
  
-1. **Where the foreign key goes** — In a 1:N relationship, the FK always lives on the "many" (N) side.
-2. **Whether a junction table is needed** — M:N relationships always require a junction table.
-3. **What constraints can be enforced** — Cardinality constraints define whether a relationship is mandatory or optional.
-### Cardinality Notation
+### Cardinality Notations
+ 
+The following notation is commonly used in ER diagrams:
  
 | Symbol | Meaning |
 |---|---|
 | `||` | Exactly one |
 | `|o` | Zero or one |
-| `}|` | One or more |
-| `}o` | Zero or more |
+| `o{` | Zero or many |
+| `|{` | One or many |
  
-### Cardinality in This Schema
+### Why Cardinality Matters in Database Design
  
-| Relationship | Cardinality | Explanation |
-|---|---|---|
-| Department → Employee | 1 to 0..N | A department may have zero or more employees |
-| Employee → Department | N to 1 | Each employee belongs to exactly one department |
-| Employee → Project | M to N | An employee can work on zero or more projects |
-| Project → Employee | N to M | A project can include zero or more employees |
+1. **Prevents incorrect schema design:** Misidentifying a one-to-many as one-to-one can cause data loss or integrity violations.
+2. **Drives foreign key placement:** The foreign key always goes on the "many" side of a one-to-many relationship.
+3. **Determines when junction tables are needed:** Any many-to-many cardinality requires a junction table to be properly modeled.
+4. **Supports accurate query writing:** Understanding cardinality helps write correct JOINs and GROUP BY aggregations.
+5. **Models real-world rules:** Cardinality encodes business rules (e.g., "each employee belongs to exactly one department") directly into the database structure.
+---
  
-**Why cardinality matters for queries:**
+## Relationships in the cse250_hr Database
  
-When writing a `LEFT JOIN` between `departments` and `employees`, the cardinality tells us to expect multiple employee rows per department row — meaning aggregate functions (`COUNT`, `SUM`) must be used rather than assuming a single result per department.
+The following section describes each relationship in the `cse250_hr` database in detail.
+ 
+---
+ 
+### Relationship 1 — departments → employees (One-to-Many)
+ 
+| Property | Value |
+|---|---|
+| **Type** | One-to-Many |
+| **Parent Table** | `departments` |
+| **Child Table** | `employees` |
+| **Foreign Key** | `employees.dept_id` |
+| **References** | `departments.dept_id` |
+| **Cardinality** | One department → Many employees |
+ 
+**Description:**  
+Each employee is assigned to exactly one department. A department can contain multiple employees. The `dept_id` column in `employees` stores the foreign key that links each employee to their respective department record.
+ 
+**Business Rule:**  
+> "Every employee must belong to one and only one department. A department may have zero or more employees."
+ 
+---
+ 
+### Relationship 2 — employees → payroll (One-to-Many)
+ 
+| Property | Value |
+|---|---|
+| **Type** | One-to-Many |
+| **Parent Table** | `employees` |
+| **Child Table** | `payroll` |
+| **Foreign Key** | `payroll.emp_id` |
+| **References** | `employees.id` |
+| **Cardinality** | One employee → Many payroll transactions |
+ 
+**Description:**  
+Each payroll record belongs to exactly one employee. An employee can accumulate multiple payroll transaction records over time (e.g., monthly payments). The `emp_id` foreign key in the `payroll` table links each transaction back to the corresponding employee.
+ 
+**Business Rule:**  
+> "Each payroll transaction is issued to exactly one employee. An employee may have multiple payroll records across different payment dates."
+ 
+---
+ 
+### Relationship 3 — employees ↔ projects (Many-to-Many via employee_projects)
+ 
+| Property | Value |
+|---|---|
+| **Type** | Many-to-Many |
+| **Table A** | `employees` |
+| **Table B** | `projects` |
+| **Junction Table** | `employee_projects` |
+| **FK in Junction (A side)** | `employee_projects.employee_id → employees.id` |
+| **FK in Junction (B side)** | `employee_projects.project_id → projects.project_id` |
+| **Composite PK** | `(employee_id, project_id)` |
+ 
+**Description:**  
+An employee can be assigned to multiple projects, and a project can have multiple employees working on it. The `employee_projects` table resolves this by storing one row per unique employee–project pairing. The `assigned_date` column records when the assignment was created.
+ 
+**Business Rule:**  
+> "An employee can be assigned to one or more projects. A project can involve one or more employees. Each employee–project combination must be unique."
  
 ---
  
 ## ER Diagram
  
-The following Mermaid ER diagram provides a detailed representation of the four entities and their relationships, including attribute listings and cardinality notation.
+The following Mermaid ER diagram represents all five tables in the `cse250_hr` database along with their columns, data types, and relationships:
  
 ```mermaid
 erDiagram
-    DEPARTMENTS {
-        int     id           PK "Auto-increment primary key"
-        varchar name         "Department name (e.g., IT, HR)"
+    departments {
+        INT dept_id PK
+        VARCHAR dept_name
     }
  
-    EMPLOYEES {
-        int     id           PK "Auto-increment primary key"
-        varchar full_name    "Employee full name"
-        varchar role         "Job title or designation"
-        int     department_id FK "References DEPARTMENTS.id"
-        decimal salary       "Monthly salary in INR"
+    employees {
+        INT id PK
+        VARCHAR full_name
+        VARCHAR role
+        INT dept_id FK
+        DECIMAL salary
     }
  
-    PROJECTS {
-        int     id           PK "Auto-increment primary key"
-        varchar project_name "Name of the initiative"
-        decimal budget       "Allocated budget in INR"
+    projects {
+        INT project_id PK
+        VARCHAR project_name
+        DECIMAL budget
     }
  
-    EMPLOYEE_PROJECTS {
-        int     employee_id  FK "References EMPLOYEES.id"
-        int     project_id   FK "References PROJECTS.id"
+    payroll {
+        INT transaction_id PK
+        INT emp_id FK
+        DATE payment_date
+        DECIMAL amount
     }
  
-    DEPARTMENTS ||--o{ EMPLOYEES      : "employs"
-    EMPLOYEES   ||--o{ EMPLOYEE_PROJECTS : "assigned via"
-    PROJECTS    ||--o{ EMPLOYEE_PROJECTS : "staffed via"
+    employee_projects {
+        INT employee_id FK
+        INT project_id FK
+        DATE assigned_date
+    }
+ 
+    departments ||--o{ employees : "employs"
+    employees ||--o{ payroll : "receives payment"
+    employees ||--o{ employee_projects : "is assigned in"
+    projects ||--o{ employee_projects : "is assigned in"
 ```
  
-### Reading the Diagram
+---
  
-- The `||--o{` notation means **one (mandatory) to zero-or-many (optional)**.
-- `DEPARTMENTS ||--o{ EMPLOYEES` means: one department can have zero or many employees, and each employee belongs to exactly one department.
-- `EMPLOYEES ||--o{ EMPLOYEE_PROJECTS` and `PROJECTS ||--o{ EMPLOYEE_PROJECTS` together express the many-to-many relationship mediated by the junction table.
+## ER Diagram Explanation
+ 
+### departments ||--o{ employees : "employs"
+- One department can have **zero or more** employees.
+- Each employee belongs to **exactly one** department.
+- The `||` (exactly one) is on the `employees` side — every employee must have a department.
+- The `o{` (zero or more) is on the `departments` side — a department may exist with no employees currently.
+### employees ||--o{ payroll : "receives payment"
+- One employee can have **zero or more** payroll records.
+- Each payroll transaction belongs to **exactly one** employee.
+- This models a recurring payment history over time.
+### employees ||--o{ employee_projects : "is assigned in"
+- One employee can appear in **zero or more** rows of `employee_projects`.
+- Each `employee_projects` row references **exactly one** employee.
+### projects ||--o{ employee_projects : "is assigned in"
+- One project can appear in **zero or more** rows of `employee_projects`.
+- Each `employee_projects` row references **exactly one** project.
+Together, the last two relationships above model the **many-to-many** connection between `employees` and `projects` through the `employee_projects` junction table.
+ 
 ---
  
 ## Schema Relationship Map
  
-The following diagram shows the **physical schema relationship map** — how the actual database tables connect through primary and foreign key references.
+The following diagram shows how the five tables connect in terms of data flow and foreign key direction:
  
 ```mermaid
 flowchart TD
-    DEPT["🏢 departments\n──────────────\nPK: id\nname"]
-    EMP["👤 employees\n──────────────\nPK: id\nfull_name\nrole\nFK: department_id\nsalary"]
-    PROJ["📋 projects\n──────────────\nPK: id\nproject_name\nbudget"]
-    EP["🔗 employee_projects\n──────────────\nFK: employee_id\nFK: project_id\nPK: (employee_id, project_id)"]
+    A[departments<br/>dept_id PK] -->|dept_id FK| B[employees<br/>id PK]
+    B -->|emp_id FK| C[payroll<br/>transaction_id PK]
+    B -->|employee_id FK| D[employee_projects<br/>PK: employee_id + project_id]
+    E[projects<br/>project_id PK] -->|project_id FK| D
  
-    DEPT -->|"department_id references id"| EMP
-    EMP  -->|"employee_id references id"| EP
-    PROJ -->|"project_id references id"| EP
+    style A fill:#4A90D9,color:#fff
+    style B fill:#27AE60,color:#fff
+    style C fill:#E67E22,color:#fff
+    style D fill:#8E44AD,color:#fff
+    style E fill:#2C3E50,color:#fff
 ```
  
-This map highlights:
-- `departments` is a **parent table** with no foreign keys of its own.
-- `employees` is both a **child** of `departments` (via `department_id`) and a **parent** of `employee_projects` (via `employee_id`).
-- `projects` is a **parent** of `employee_projects` (via `project_id`).
-- `employee_projects` is a **leaf table** — it only holds foreign keys, no independent data of its own.
----
+### Map Key
  
-## Relationship Summary Table
- 
-| Relationship | Type | Tables Involved | Foreign Key Location | Junction Table? |
-|---|---|---|---|---|
-| Department ↔ Employee | One-to-Many (1:N) | `departments`, `employees` | `employees.department_id` | No |
-| Employee ↔ Project | Many-to-Many (M:N) | `employees`, `projects`, `employee_projects` | Both FKs in `employee_projects` | Yes |
+| Color | Table | Role |
+|---|---|---|
+| Blue | `departments` | Top-level parent |
+| Green | `employees` | Central hub entity |
+| Orange | `payroll` | Child of employees |
+| Purple | `employee_projects` | Junction table |
+| Dark | `projects` | Second parent of junction |
  
 ---
  
-> **Previous:** [Database Architecture](database-architecture) | **Next:** [Table Documentation →](table-documentation)
+## Summary
+ 
+The `cse250_hr` database uses two primary relationship types to connect its five tables:
+ 
+1. **One-to-Many** — `departments` → `employees` and `employees` → `payroll`
+2. **Many-to-Many** — `employees` ↔ `projects`, resolved through the `employee_projects` junction table
+These relationships are enforced through four foreign key constraints, ensuring referential integrity across the entire schema. The use of a composite primary key in `employee_projects` prevents duplicate assignments and directly models a real-world HR constraint: each employee can be assigned to each project at most once.
+ 
+For detailed column-level documentation of each table, see the [Table Documentation](table-documentation) page.
+ 
+---
+ 
+*Documentation maintained as part of the CSE250 course project — GitHub Wiki.*
+ 
