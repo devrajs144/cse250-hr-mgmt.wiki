@@ -4,7 +4,7 @@
 
 | Section | Description |
 |--------|-------------|
-| [System Overview](#system-overview) | Introduces the purpose and structure of the HR Management System, outlining the main entities such as employees, departments, and projects and how they conceptually represent organizational data. |
+| [System Overview](#System-Overview) | Introduces the purpose and structure of the HR Management System, outlining the main entities such as employees, departments, and projects and how they conceptually represent organizational data. |
 | [Database Architecture](#database-architecture) | Describes the relational schema design used in the system, including how entities are translated into tables and how foreign keys enforce relationships between different components of the database. |
 | [Entity Relationships](#entity-relationships) | Explains the relationships between core entities, including one-to-many and many-to-many relationships, and how these connections reflect real organizational interactions between employees, departments, and projects. |
 | [Table Documentation](#table-documentation) | Provides detailed documentation for each table in the database, including attributes, primary keys, foreign keys, and the role each table plays within the overall schema design. |
