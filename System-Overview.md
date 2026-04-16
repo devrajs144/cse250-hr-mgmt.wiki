@@ -1,145 +1,181 @@
 # System Overview
-
----
-
+ 
 ## Project Purpose
-
-The **HR Management System** is an academic project developed as part of the **CSE250 – Database Management Systems** course. Its primary objective is to demonstrate the practical application of relational database design concepts by modelling a simplified organizational HR environment.
-
-Rather than targeting a production-ready application, this project focuses on the **design, documentation, and querying** of a relational database. The system models the fundamental data structures found in real-world HR platforms — employees, departments, projects, and payroll — while keeping the schema simple enough to clearly illustrate core relational concepts such as normalization, referential integrity, and many-to-many relationships.
-
-The project serves as a practical exercise in:
-
-- Translating real-world organizational requirements into a structured data model
-- Designing tables, defining relationships, and enforcing constraints
-- Writing meaningful SQL queries that answer business-relevant questions
-- Presenting query output through a lightweight web-based interface
-
+ 
+The HR Management System is an academic project developed as part of the **CSE250 – Database Management Systems** course. The primary objective is to design, implement, and document a **relational database** that models the core data structures found in a real-world Human Resources department.
+ 
+Rather than building a full-featured production-ready application, the project focuses on demonstrating how organizational data — including departments, employees, project assignments, and payroll — can be effectively structured using normalized relational tables, enforced through SQL constraints, and queried to derive meaningful business insights.
+ 
+The system serves as a practical showcase of:
+ 
+- Relational schema design and normalization
+- Primary key and foreign key constraint enforcement
+- Many-to-many relationships modeled through junction tables
+- SQL querying for real-world HR analytics use cases
 ---
-
-## Scope of the System
-
-The system models a **simplified organizational structure** and is intentionally scoped to demonstrate database concepts rather than replicate a full enterprise HR suite. The following functional areas are covered:
-
-| Functional Area | Description |
-|---|---|
-| **Employee Records** | Stores basic employee information including name, role, salary, and department |
-| **Department Management** | Tracks organizational divisions and aggregates headcount and payroll per department |
-| **Project Tracking** | Records active projects along with their budget allocations |
-| **Project Assignments** | Maps employees to projects using a junction table (many-to-many relationship) |
-| **Payroll View** | Displays salary payment records per employee with payment dates |
-
-The following areas are **explicitly out of scope** for this academic project:
-
-- User authentication and session management
-- Role-based access control (RBAC)
-- Leave management, attendance tracking, or performance reviews
-- Real-time data synchronization or multi-user concurrency management
-- Integration with third-party payroll or ERP systems
-
-These exclusions are discussed in detail in the [System Limitations](system-limitations) page.
-
----
-
+ 
 ## Technology Stack
-
-The project uses a lightweight, minimal technology stack appropriate for a university-level database demonstration. The emphasis is placed on the **database layer**, with the front-end serving only as a display interface for the structured data.
-
+ 
+The project uses a minimal but functional stack that supports both the database backend and a lightweight front-end display layer.
+ 
 | Layer | Technology | Purpose |
 |---|---|---|
-| **Database** | MySQL / SQLite (relational) | Core data storage, schema definition, and SQL query execution |
-| **Front-end Interface** | HTML, CSS, JavaScript | Renders database query results in a browser-readable tabular format |
-| **Local Server** | Python HTTP Server / Live Server | Serves the static web interface at `localhost:8080` |
-| **Schema Design Tool** | Draw.io / dbdiagram.io | Used for ER diagram design and documentation |
-| **Version Control** | Git + GitHub | Source code management and GitHub Wiki for documentation |
+| **Database** | MySQL (MariaDB-compatible) | Core relational database engine |
+| **Query Language** | SQL (Structured Query Language) | Table creation, data insertion, and retrieval |
+| **Front-End Interface** | HTML / CSS (simple web page) | Displays query outputs and project results |
+| **Version Control** | Git + GitHub | Source code and documentation hosting |
+| **Documentation** | GitHub Wiki (Markdown) | Project documentation and schema reference |
 
-The front-end interface is a **static web application** — it does not connect dynamically to the database at runtime. Instead, query results are embedded as structured data within the HTML/JS layer, or displayed by a lightweight backend that serves pre-computed results. This design decision keeps the focus squarely on the database design and SQL querying aspects of the project.
-
+ 
+### Notes on the Stack
+ 
+- The **MySQL** database is the central component. All five tables (`departments`, `employees`, `projects`, `payroll`, `employee_projects`) are created and managed within the `cse250_hr` database schema.
+- The **front-end interface** is intentionally minimal — it is a static HTML/CSS page used to present query output tables visually for demonstration purposes only. It does not include any dynamic server-side logic, authentication, or CRUD forms.
+- **GitHub Wiki** is used as the documentation hub for the project, housing all schema references, ER diagrams, and query explanations.
 ---
-
+ 
 ## System Interface
-
-The project includes a simple, visually styled web interface named **MyHR Global**, accessible at `localhost:8080/index.html` during local development. The interface is organized into four primary sections, navigable from a left-hand sidebar:
-
-- **Employees** — Lists all 10 employees with their role, department, and salary
-- **Departments** — Displays all 5 departments along with computed headcount and total payroll
-- **Projects** — Shows all 3 active projects along with their budget values
-- **Payroll** — Displays per-employee salary payment records with transaction IDs and payment dates
-
-A persistent **summary statistics bar** appears at the top of every page, displaying:
-- Total Employees: **10**
-- Total Departments: **5**
-- Total Projects: **3**
-- Total Payroll Paid: **₹8.3L**
-
-The interface includes a **filter/search field** on each data table, allowing the user to quickly locate specific records. The sidebar highlights the currently active section and provides navigation between the four data views. An **Admin user** indicator is shown at the bottom-left of the sidebar.
-
-This interface demonstrates how relational data, stored across multiple normalized tables, can be presented to an end-user in a clear and organized format.
-
+ 
+The project includes a **simple web interface** built with HTML and CSS. Its purpose is to display the results of the SQL queries executed against the `cse250_hr` database in a readable, formatted layout. The interface is not a fully interactive application — it acts as a visual presentation layer for demonstrating database output.
+ 
+### What the Interface Includes
+ 
+- A project title banner and brief description
+- Formatted HTML tables displaying the results of the four main SQL queries
+- Visual separation between query sections for readability
+- Basic CSS styling for table borders, row highlighting, and responsive layout
+The interface does **not** include:
+ 
+- Login or authentication screens
+- Forms for inserting or updating records
+- Dynamic data fetching or API calls
+- Role-based views or access control panels
+This is consistent with the academic scope of the project, where the focus is on **database design and SQL** rather than full-stack application development.
+ 
 ---
-
-## System Interface Preview
-
-The following screenshots demonstrate key views of the **MyHR Global** web interface, illustrating how the underlying database schema is surfaced to the user.
-
+ 
+## Scope of the HR System
+ 
+The `cse250_hr` database models a simplified version of the data structures typically found in a corporate HR department. The scope covers the following operational areas:
+ 
+### What Is Modeled
+ 
+| HR Concept | Database Representation |
+|---|---|
+| Organizational departments | `departments` table |
+| Employee records | `employees` table |
+| Employee salary data | `salary` column in `employees` |
+| Project initiatives | `projects` table with budgets |
+| Employee–project assignments | `employee_projects` junction table |
+| Payroll transactions | `payroll` table with payment dates and amounts |
+ 
+### What Is Not Modeled
+ 
+The following aspects of a real HR system are **intentionally excluded** from this academic project:
+ 
+- Employee leave and attendance tracking
+- Performance reviews and appraisals
+- Recruitment pipelines and job postings
+- Benefits and insurance management
+- Organizational hierarchy beyond a single department level
+- User authentication and role-based access
+These exclusions are deliberate and are discussed further in the [System Limitations](system-limitations) page.
+ 
 ---
-
-### Screenshot 1 — Landing Page
-
-![Landing Page](screenshots/screenshot-5-landing.png)
-
-> The **MyHR Global landing page** presents a styled entry point to the HR portal. It displays the system name, a brief description ("A centralised people-operations platform — manage teams, track payroll, and run projects in one unified view"), and summary statistics: 10 Employees, 5 Departments, and 3 Projects. The "Access Portal →" button navigates the user to the main data dashboard. The footer notes this is a **CSE 250 – DBMS Project**, reinforcing its academic context.
-
----
-
-### Screenshot 2 — Employees View
-
-![Employees View](screenshots/screenshot-2-employees.png)
-
-> The **Employees view** presents the full list of 10 employees stored in the `employees` table. Each record displays the employee's ID, full name, role, department, and salary. This view directly reflects the structure of the `employees` relational table and demonstrates how individual employee records are stored, categorized by department, and associated with a salary figure. The data includes a range of roles across IT, HR, and Finance departments.
-
----
-
-### Screenshot 3 — Departments View
-
-![Departments View](screenshots/screenshot-1-departments.png)
-
-> The **Departments view** displays all 5 departments stored in the `departments` table, along with two **computed/derived columns**: Headcount (number of employees in that department) and Total Payroll (sum of salaries within the department). This demonstrates the use of SQL aggregate functions such as `COUNT()` and `SUM()` joined across the `employees` and `departments` tables. Departments with no assigned employees (Engineering, Marketing) correctly show a headcount of 0 and payroll of ₹0.
-
----
-
-### Screenshot 4 — Projects View
-
-![Projects View](screenshots/screenshot-3-projects.png)
-
-> The **Projects view** lists all 3 active projects recorded in the `projects` table: Cloud Migration (₹5,00,000), HR Portal Redesign (₹1,50,000), and Financial Audit 2026 (₹75,000). Each project has a unique ID, a project name, and a budget. This table serves as one side of the many-to-many relationship with employees, mediated by the `employee_projects` junction table.
-
----
-
-### Screenshot 5 — Payroll View
-
-![Payroll View](screenshots/screenshot-4-payroll.png)
-
-> The **Payroll view** displays salary payment records for all 10 employees, showing the transaction ID, employee name, payment date (31 Jan 2026), and amount paid. This view demonstrates how the `employees` table data can be used to generate payroll-related reports. All payments are recorded on the same date in this simplified model, reflecting a single payroll cycle. The total payroll figure of ₹8.3L is derived by summing all salary amounts across employees.
-
----
-
+ 
 ## Core Database Design Principles Demonstrated
-
-This project explicitly demonstrates the following database design principles through its schema and queries:
-
-1. **Relational Modeling** — Data is organized into distinct, normalized tables rather than flat files or redundant structures. Each entity (employees, departments, projects) occupies its own table.
-
-2. **Primary Keys** — Every table includes a unique, non-null primary key (`id`) that serves as the canonical identifier for each record.
-
-3. **Foreign Keys and Referential Integrity** — The `employees` table references `departments` via a foreign key, ensuring no employee can be assigned to a non-existent department. The `employee_projects` junction table references both `employees` and `projects`.
-
-4. **Many-to-Many Relationships** — The relationship between employees and projects is modelled using a dedicated junction table (`employee_projects`), demonstrating how to correctly handle many-to-many associations in a relational schema.
-
-5. **Aggregate Queries** — SQL queries using `COUNT()`, `SUM()`, `GROUP BY`, and `JOIN` are used to derive meaningful statistics from the raw data, such as department headcounts and total payroll figures.
-
-6. **Normalization** — The schema avoids data duplication by separating employee, department, and project data into distinct tables linked by foreign keys.
-
+ 
+This project serves as a hands-on demonstration of the following foundational database design concepts:
+ 
+### 1. Relational Modeling
+All data is organized into separate, logically related tables rather than one flat structure. Each table represents a distinct real-world entity.
+ 
+### 2. Primary Keys
+Every table has a clearly defined primary key that uniquely identifies each row:
+- `departments.dept_id`
+- `employees.id`
+- `projects.project_id`
+- `payroll.transaction_id`
+- `employee_projects` — composite key `(employee_id, project_id)`
+### 3. Foreign Keys and Referential Integrity
+Relationships between tables are enforced using foreign keys:
+- `employees.dept_id` → `departments.dept_id`
+- `payroll.emp_id` → `employees.id`
+- `employee_projects.employee_id` → `employees.id`
+- `employee_projects.project_id` → `projects.project_id`
+These constraints ensure that no employee can reference a non-existent department, and no payroll record can reference a non-existent employee.
+ 
+### 4. Junction Tables for Many-to-Many Relationships
+The `employee_projects` table acts as a **junction table** that resolves the many-to-many relationship between `employees` and `projects`. An employee can be assigned to multiple projects, and a project can have multiple employees working on it.
+ 
+### 5. SQL Query Design
+The project includes SQL queries that retrieve, join, and aggregate data across multiple tables — demonstrating real-world HR reporting scenarios such as listing all employees with their departments and recent payroll amounts.
+ 
 ---
-
-> **Next:** [Database Architecture →](database-architecture)
+ 
+## System Interface Preview
+ 
+The following section describes five key sections of the web interface output. Screenshots can be inserted below each description.
+ 
+---
+ 
+### Screenshot 1 — Project Header and Overview Section
+ 
+> **Description:** This screenshot shows the top of the web interface, including the project title ("HR Management System – CSE250"), a brief description of the project's purpose, and a navigation overview. It demonstrates the overall layout and branding of the output page.
+ 
+```
+[ Insert Screenshot 1 Here ]
+```
+ 
+---
+ 
+### Screenshot 2 — Employee and Department Query Output
+ 
+> **Description:** This screenshot displays the output table for the SQL query that joins `employees`, `departments`, and `payroll`. It shows each employee's full name, department, role, and their most recent payroll amount in a formatted HTML table.
+ 
+```
+[ Insert Screenshot 2 Here ]
+```
+ 
+---
+ 
+### Screenshot 3 — Employee–Project Assignment Table
+ 
+> **Description:** This screenshot shows the result of the employee–project JOIN query, listing each employee's ID, full name, and the project they are assigned to. It demonstrates the many-to-many relationship resolved through the `employee_projects` junction table.
+ 
+```
+[ Insert Screenshot 3 Here ]
+```
+ 
+---
+ 
+### Screenshot 4 — Raw Table Outputs (departments, projects, payroll)
+ 
+> **Description:** This screenshot captures the outputs of the `SELECT * FROM departments`, `SELECT * FROM projects`, and `SELECT * FROM payroll` queries, presented as separate HTML tables on the page. It illustrates the raw data stored in each table.
+ 
+```
+[ Insert Screenshot 4 Here ]
+```
+ 
+---
+ 
+### Screenshot 5 — Full Employee Table Output
+ 
+> **Description:** This screenshot shows the output of `SELECT * FROM employees`, displaying all employee records including their ID, full name, role, department ID, and salary. It provides a complete view of the employee dataset used in the project.
+ 
+```
+[ Insert Screenshot 5 Here ]
+```
+ 
+---
+ 
+## Summary
+ 
+The HR Management System is a focused, academically scoped relational database project that demonstrates how core HR data structures can be modeled using SQL. By working with five normalized tables and writing queries that join and aggregate their data, the project illustrates the fundamental principles of database design — from schema modeling and constraint enforcement to SQL-based data retrieval and reporting.
+ 
+For a deeper look at the database structure, see the [Database Architecture](database-architecture) page.
+ 
+---
+ 
+*Documentation maintained as part of the CSE250 course project — GitHub Wiki.*
+ 
