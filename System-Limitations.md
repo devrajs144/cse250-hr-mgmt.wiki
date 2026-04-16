@@ -2,240 +2,239 @@
  
 ## Overview
  
-Every system, regardless of its intended scope, has limitations. For an academic project designed to teach and demonstrate **relational database design principles**, many limitations are intentional — they keep the schema simple enough to serve as a learning tool without being obscured by production-grade complexity.
+The `cse250_hr` project is designed primarily as an educational demonstration of relational database concepts. As such, it makes a number of deliberate simplifications that would not be acceptable in a production environment. These simplifications are not oversights — they are intentional trade-offs made to keep the project focused on its core learning objectives: schema design, relational modeling, foreign key constraints, and SQL querying.
  
-This page documents the limitations of the HR Management System from six perspectives: database design, HR domain scope, authentication, access control, scalability, and security. For each limitation, a brief explanation is provided along with how it would be addressed in a real-world, production system.
- 
-Understanding these limitations is as educationally valuable as understanding the system's strengths — it demonstrates awareness of the gap between an academic prototype and an enterprise-grade application.
+This page documents these limitations transparently, explains why they exist in the context of this project, and describes what a more complete system would look like. Understanding limitations is itself an important part of software and database engineering.
  
 ---
  
 ## Database Design Limitations
  
-### 1. Flat, Minimal Schema
+### 1. No ON DELETE / ON UPDATE Cascade Rules
  
-The current schema consists of only four tables. While this is sufficient to demonstrate core relational concepts, it does not reflect the true complexity of an organizational database. In a production system, the `employees` table alone might be broken into dozens of related tables covering:
- 
-- Personal information (date of birth, address, emergency contacts)
-- Employment history (join date, previous roles, promotions)
-- Compensation details (base salary, bonuses, deductions, tax brackets)
-- Leave and attendance (leave balance, attendance records)
-- Performance ratings (annual reviews, KPIs, manager feedback)
-### 2. No Data Validation Beyond Basic Constraints
- 
-The schema enforces only minimal data integrity rules:
-- `NOT NULL` constraints on most columns
-- `UNIQUE` constraints on department names and project names
-- A `CHECK (salary >= 0)` constraint
-However, many real-world validation requirements are absent:
- 
-- No validation that `full_name` contains actual alphabetic characters (rather than numbers or symbols)
-- No validation that `role` comes from a predefined list of approved job titles
-- No date constraints on payroll (any date can be inserted, including future dates)
-- No upper bound on salary values
-In a production system, these rules would be enforced through a combination of database-level constraints, application-layer validation, and potentially stored procedures or triggers.
- 
-### 3. No Stored Procedures or Triggers
- 
-The database does not include:
- 
-- **Stored procedures** for common operations (e.g., "hire employee", "reassign department")
-- **Triggers** for automatic audit logging (e.g., recording when and by whom a salary was changed)
-- **Views** for commonly-used query results (e.g., a `vw_department_summary` view)
-These are standard components of a production relational database that improve maintainability, performance, and security.
- 
-### 4. No Audit Trail or Change History
- 
-There is no mechanism to track changes to data over time. If an employee's salary is updated, the previous value is permanently overwritten with no record of the change. In real HR systems, maintaining a complete audit trail of all data modifications is often a legal requirement.
- 
-A production system would implement this through:
-- A separate `audit_log` table with timestamp, changed_by, old_value, and new_value columns
-- Database triggers that automatically insert into the audit log on any `UPDATE` or `DELETE`
-- Or application-level event sourcing patterns
-### 5. No Indexing Strategy
- 
-Beyond the primary key indexes automatically created on `id` columns, the schema defines no additional indexes. In a dataset with thousands of employees, queries that filter or sort by `department_id`, `salary`, or `role` would benefit significantly from additional index definitions:
+The foreign key constraints in the schema do not specify `ON DELETE` or `ON UPDATE` behavior:
  
 ```sql
--- Example indexes that would improve query performance at scale
-CREATE INDEX idx_employees_department ON employees(department_id);
-CREATE INDEX idx_employees_salary     ON employees(salary);
-CREATE INDEX idx_ep_project           ON employee_projects(project_id);
+FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+-- No ON DELETE CASCADE or ON DELETE SET NULL specified
 ```
+ 
+**Impact:** If a department record is deleted from `departments`, MySQL will **reject** the deletion if any employees still reference that `dept_id`. While this protects referential integrity, it requires manual handling. A production system would typically specify:
+ 
+- `ON DELETE CASCADE` — automatically delete child records when a parent is deleted
+- `ON DELETE SET NULL` — set the foreign key to NULL when the parent is removed
+- `ON DELETE RESTRICT` (default) — prevent deletion if child records exist
+Without explicit cascade rules, data cleanup operations require careful manual ordering.
  
 ---
  
-## Simplified Scope of the HR Domain
+### 2. No CHECK Constraints
  
-The HR domain in real organizations is significantly broader than what this project models. The following functional areas are entirely absent from this academic implementation:
+The schema does not use `CHECK` constraints to validate column values at the database level:
  
-| Missing HR Function | Description |
+```sql
+-- Current: allows negative salaries
+salary DECIMAL(10, 2)
+ 
+-- Improved: would enforce non-negative values
+salary DECIMAL(10, 2) CHECK (salary >= 0)
+```
+ 
+**Impact:** Negative salaries, future-dated payroll records, or zero-budget projects can be inserted without triggering any database-level error. Data validation is left entirely to the application layer, which does not exist in this project.
+ 
+---
+ 
+### 3. No Indexes Beyond Primary Keys
+ 
+The schema only creates indexes for primary key columns. No secondary indexes are defined on frequently queried columns such as `employees.dept_id`, `payroll.payment_date`, or `employees.role`.
+ 
+**Impact:** On large datasets, queries that filter or join on non-primary-key columns (e.g., `WHERE dept_id = 3`) would perform full table scans rather than using indexed lookups. This significantly reduces query performance as the number of rows grows.
+ 
+---
+ 
+### 4. No Audit Trail or Timestamps
+ 
+The schema does not include `created_at` or `updated_at` timestamp columns in any of the five tables. There is no way to determine when an employee record was created, when a salary was changed, or when a department was renamed.
+ 
+**Impact:** Data history and audit logging are unavailable. In a real HR system, regulatory compliance often requires a full change history for employee and payroll data.
+ 
+---
+ 
+### 5. No Stored Procedures or Views
+ 
+The project uses raw SQL queries only. No stored procedures, views, triggers, or functions have been defined.
+ 
+**Impact:** Complex queries cannot be encapsulated or reused. Any reporting logic must be re-written each time. In production systems, views provide a reusable query interface and stored procedures enforce consistent business logic at the database level.
+ 
+---
+ 
+## Simplified Scope of the HR System
+ 
+The `cse250_hr` database models only a narrow subset of what a real HR management system covers. The following HR modules are entirely absent from the current design:
+ 
+| Missing HR Module | Description |
 |---|---|
-| **Recruitment & Onboarding** | Job postings, applicant tracking, interview scheduling, offer letters |
-| **Leave Management** | Leave types, leave balance, approval workflows, public holidays |
-| **Attendance Tracking** | Daily check-in/check-out, overtime, shift scheduling |
-| **Performance Management** | KPI setting, quarterly reviews, promotion workflows, PIP tracking |
-| **Training & Development** | Course enrollments, certifications, skill gap analysis |
-| **Benefits Administration** | Health insurance, provident fund, meal allowances, transport |
-| **Offboarding** | Resignation workflows, exit interviews, final settlement calculations |
-| **Organizational Hierarchy** | Reporting manager relationships, org chart generation |
-| **Multi-location Support** | Offices in different cities or countries, region-based compliance |
+| **Leave & Attendance** | Tracking employee leave requests, sick days, vacation balances |
+| **Recruitment & Onboarding** | Job postings, applicant tracking, onboarding workflows |
+| **Performance Management** | Reviews, goals, KPIs, feedback cycles |
+| **Benefits Administration** | Health insurance, retirement plans, allowances |
+| **Training & Development** | Courses, certifications, skills tracking |
+| **Organizational Hierarchy** | Manager–subordinate relationships, multi-level org charts |
+| **Asset Management** | Equipment, hardware, and license assignments to employees |
+| **Offboarding** | Exit interviews, clearance tracking, final settlement |
  
-Each of these functional areas would require additional tables, relationships, and business logic. The current project deliberately omits all of them to maintain focus on the foundational schema design concepts being taught in CSE250.
+These omissions are appropriate for an academic project but would be essential features in a real-world HR system.
+ 
+Additionally, the current dataset is extremely small — 5 departments, 10 employees, 3 projects, and 10 payroll records. This is sufficient for demonstrating relational queries but far too limited to simulate real organizational complexity.
  
 ---
  
 ## Absence of Authentication and Login Systems
  
-The web interface currently runs at `localhost:8080` with no login requirement. Any user who can access the URL can view all data without any form of credential verification.
+The project has **no login, session management, or authentication mechanism** of any kind. The web interface displays database output directly without requiring any user to identify themselves.
  
-### What Is Missing
+### What This Means
  
-- **User registration and login forms** — No mechanism to create accounts or authenticate users.
-- **Session management** — No session tokens, cookies, or JWT-based authentication to persist logged-in state.
-- **Password hashing** — No bcrypt, Argon2, or similar secure hashing of credentials.
-- **Multi-factor authentication (MFA)** — No secondary verification factor.
-### Impact
+- Anyone with access to the web interface URL can view all employee names, salaries, payroll amounts, and project assignments.
+- There is no concept of a current user, session token, or identity verification.
+- No password hashing, credential storage, or login form exists.
+### Why This Is a Problem in Production
  
-In the current state, the application is suitable only for local development and academic demonstration. It must never be deployed to a public-facing server, as all sensitive employee salary and payroll data would be freely accessible to anyone.
+In any real HR system, payroll data and employee personal information are highly sensitive. Exposing salary figures, payment amounts, and role information without authentication would be a serious **data privacy violation** and potentially a legal liability under regulations such as GDPR, HIPAA (for health-related data), or local labor laws.
  
-### How This Would Be Addressed
+A production system would require:
  
-A production HR system would implement:
- 
-```
-User → [Login Form] → [Authentication Layer] → [Session/JWT Token]
-                              ↓
-                    [Password Hashed in DB]
-                              ↓
-                    [Role Check → Dashboard]
-```
- 
-Technologies typically used: OAuth 2.0, OpenID Connect (OIDC), bcrypt for password storage, and session tokens or JWTs for stateless authentication.
- 
+- **User authentication** (username/password, SSO, or OAuth)
+- **Session management** (secure cookies or JWT tokens)
+- **Password hashing** (e.g., bcrypt or Argon2 — never plain text)
+- **Multi-factor authentication (MFA)** for sensitive data access
 ---
  
 ## Lack of Role-Based Access Control (RBAC)
  
-Even if authentication were implemented, the current system has no concept of **user roles** or **permission levels**. All users (if there were multiple) would see identical data and have identical capabilities.
+Even if authentication were added, the current system has **no concept of user roles or permission levels**. Every user would see identical data.
  
-### What Is RBAC?
+### What RBAC Would Look Like
  
-Role-Based Access Control is a security model in which system permissions are assigned to **roles**, and users are granted those roles, rather than assigning permissions directly to individual users. Common HR system roles include:
+In a real HR system, different user roles have different levels of access:
  
-| Role | Typical Permissions |
+| Role | Access Level |
 |---|---|
-| **Super Admin** | Full read/write access to all data, user management |
-| **HR Manager** | Read/write access to employee and payroll data |
-| **Department Manager** | Read access to their own department's employees only |
-| **Employee (Self-Service)** | Read-only access to their own profile and payslips |
-| **Finance Analyst** | Read access to payroll and budget data, no employee editing |
-| **Auditor** | Read-only access to all data including audit logs |
+| **HR Manager** | Full access to all employee records, payroll, and departments |
+| **Department Manager** | Access limited to employees in their own department |
+| **Employee (Self-Service)** | Access only to their own profile and payslips |
+| **Finance Team** | Access to payroll and salary data; no access to performance data |
+| **IT Administrator** | System-level access; no access to personal HR data |
  
-### Current Gap
+### Why RBAC Matters
  
-In this project, the single "Admin" user shown in the sidebar has no functional role enforcement. Any operation is permitted without any access check.
+Without RBAC:
  
-### How This Would Be Addressed
- 
-A production system would maintain a `users` table, a `roles` table, and a `user_roles` junction table. Every API request would be validated against the requesting user's role before data is returned or modified.
- 
-```sql
--- Example RBAC schema (not currently implemented)
-CREATE TABLE roles (
-    id   INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(50) UNIQUE NOT NULL
-);
- 
-CREATE TABLE user_roles (
-    user_id INT,
-    role_id INT,
-    PRIMARY KEY (user_id, role_id)
-);
-```
+- A junior employee could accidentally (or maliciously) view a colleague's salary
+- A contractor with interface access could read the entire payroll table
+- No audit trail exists to determine who accessed what data and when
+Implementing RBAC requires additional database tables (e.g., `users`, `roles`, `permissions`) and application-level middleware — none of which are in scope for this project.
  
 ---
  
 ## Scalability Limitations
  
-### Dataset Size
+The current schema and deployment approach are unsuitable for large-scale usage:
  
-The current dataset contains 10 employees, 5 departments, and 3 projects. At this scale, every query executes instantaneously regardless of optimization. However, the schema has not been designed with large-scale performance in mind.
+### Data Volume
  
-In an organization with 10,000 employees across 200 departments and 500 active projects, the following issues would emerge:
+| Constraint | Current State | Production Requirement |
+|---|---|---|
+| Employee records | 10 rows | Potentially tens of thousands |
+| Payroll records | 10 rows | Millions over years |
+| Project assignments | 10 rows | Hundreds per project |
+| Index coverage | Primary keys only | Secondary indexes needed on FK columns |
  
-- **Full table scans** — Queries without proper indexes would scan every row sequentially.
-- **No pagination** — The web interface currently loads all records in a single request. With thousands of rows, this would cause slow page loads and excessive memory usage.
-- **No caching layer** — Frequently accessed data (e.g., department summaries) is recomputed on every request rather than being cached.
-- **Single-database architecture** — There is no read replica, connection pooling, or sharding strategy.
+As data volume increases, queries without proper indexing will degrade significantly in performance.
+ 
 ### Concurrency
  
-The system is designed for single-user access. In a multi-user environment:
-- **Race conditions** could occur when two users try to update the same record simultaneously.
-- **Lock contention** could slow down operations under heavy read/write load.
-- **Transaction isolation** would need to be carefully managed to prevent dirty reads or phantom reads.
+The project is a single-user academic demonstration. It has no:
+ 
+- **Transaction management** (`BEGIN`, `COMMIT`, `ROLLBACK`) for concurrent operations
+- **Row-level locking** to prevent conflicting updates
+- **Connection pooling** to handle multiple simultaneous database connections
+In a production HR system processing payroll for thousands of employees simultaneously, proper transaction isolation and concurrency control are critical.
+ 
+### No Backup or Recovery Strategy
+ 
+There is no documented backup procedure, database replication setup, or point-in-time recovery mechanism for the `cse250_hr` database. In production, databases must have automated backup schedules and tested recovery procedures to protect against data loss.
+ 
 ---
  
 ## Security Limitations
  
-Beyond authentication and RBAC, several additional security concerns exist:
+Beyond authentication and RBAC, the following security concerns exist in the current implementation:
  
-### 1. No SQL Injection Protection
+### SQL Injection Vulnerability
  
-The current system (where applicable) may not use **parameterized queries** or **prepared statements**. This exposes the system to SQL injection attacks if user-supplied input is ever interpolated directly into SQL strings.
+The simple web interface does not implement parameterized queries or prepared statements. If any part of the interface were to accept user input and pass it directly to a SQL query, it would be vulnerable to SQL injection attacks.
  
+**Example of a vulnerable query pattern (to be avoided):**
 ```sql
--- Vulnerable pattern (never do this in production):
-"SELECT * FROM employees WHERE name = '" + userInput + "'"
- 
--- Safe pattern using parameterized query:
-"SELECT * FROM employees WHERE name = ?"  -- with userInput bound separately
+-- DANGEROUS: Never construct queries like this
+SELECT * FROM employees WHERE role = '" + userInput + "';
 ```
  
-### 2. No Data Encryption
+A proper implementation uses **prepared statements** with bound parameters:
+```sql
+-- SAFE: Use parameterized queries
+SELECT * FROM employees WHERE role = ?;
+```
  
-- **At rest:** Salary and payroll data is stored in plain text in the database. A production system would encrypt sensitive columns (e.g., using AES-256) or implement full-disk encryption.
-- **In transit:** The local HTTP server (`localhost:8080`) uses no TLS/HTTPS. Any production deployment must use HTTPS to encrypt data in transit.
-### 3. No Rate Limiting or Brute-Force Protection
+### No Data Encryption
  
-There are no mechanisms to prevent automated attacks such as repeated login attempts, data scraping, or API abuse.
+- Sensitive columns such as `salary` and `payroll.amount` are stored as plain decimal values with no column-level encryption.
+- The database connection does not enforce TLS/SSL encryption in transit.
+- There is no data masking for partially displaying sensitive values (e.g., showing only `****00` of a salary figure).
+### No Input Validation
  
-### 4. Sensitive Data Exposure
- 
-Salary figures, payroll amounts, and employee personal information are visible in plain text through the web interface with no masking or redaction. In regulated environments (such as those subject to GDPR or India's PDPB), such data must be handled with explicit consent and access controls.
+No constraints or triggers exist at the database level to reject malformed or out-of-range data. Values like `salary = -99999` or `payment_date = '1900-01-01'` would be accepted without error.
  
 ---
  
-## Comparison with Enterprise HR Systems
+## Differences from Enterprise HR Systems
  
-| Feature | This Academic System | Enterprise HR System (e.g., Workday, SAP) |
+The following table summarizes key structural differences between the `cse250_hr` academic project and enterprise-grade HR management systems:
+ 
+| Feature | `cse250_hr` (This Project) | Enterprise HR System |
 |---|---|---|
-| **Tables / Data Models** | 4 tables | Hundreds of normalized tables + extensible metadata |
-| **Authentication** | None (open access) | SSO, MFA, OAuth 2.0, LDAP/AD integration |
-| **Access Control** | None | Full RBAC with field-level permissions |
-| **Audit Trail** | None | Complete immutable audit log of every change |
-| **Scalability** | Single user, 10 records | Millions of records, multi-region, load-balanced |
-| **HR Functions Covered** | 4 (employees, departments, projects, payroll view) | 50+ modules (recruitment, payroll, leave, benefits, etc.) |
-| **Data Encryption** | None | AES-256 at rest, TLS 1.3 in transit |
-| **Compliance** | N/A | GDPR, SOC 2, ISO 27001, local labor law compliance |
-| **Reporting** | 4 static SQL queries | Dynamic report builder, scheduled reports, BI integration |
-| **API** | None | RESTful APIs, webhooks, integration marketplace |
-| **Deployment** | Local (localhost) | Multi-cloud, containerized, CI/CD pipeline |
+| **Table count** | 5 tables | Hundreds or thousands of tables |
+| **User authentication** | None | SSO, OAuth, MFA |
+| **Role-based access** | None | Granular RBAC with audit logs |
+| **Payroll processing** | Static payroll records | Dynamic payroll engine with tax calculation |
+| **Leave management** | Not modeled | Full leave request and approval workflow |
+| **Org hierarchy** | Single department level | Multi-level reporting structure |
+| **Data volume** | 10–50 sample rows | Millions of records |
+| **Backup & recovery** | None | Automated daily backups, DR plans |
+| **API layer** | None | REST/GraphQL APIs for integrations |
+| **Audit logging** | None | Full immutable audit trail |
+| **Scalability** | Single instance | Clustered, load-balanced, cloud-hosted |
+| **Compliance** | Not addressed | GDPR, SOC2, ISO 27001 |
+ 
+Enterprise systems such as SAP SuccessFactors, Workday, Oracle HCM Cloud, and BambooHR are built around architectures that solve every one of the limitations listed above. The `cse250_hr` schema captures the logical essence of their core data structures — departments, employees, projects, and payroll — in a form designed for learning rather than deployment.
  
 ---
  
-## Potential Future Enhancements
+## Summary of Limitations
  
-While out of scope for the current academic project, the following enhancements would represent a natural evolution of this system toward a more complete HR management solution:
+| Limitation Category | Key Issues |
+|---|---|
+| **Database Design** | No cascade rules, no CHECK constraints, no indexes, no audit timestamps |
+| **Scope** | Missing leave, recruitment, performance, benefits, and org hierarchy modules |
+| **Authentication** | No login, no sessions, no password management |
+| **Access Control** | No RBAC, all users see all data |
+| **Scalability** | No transaction management, no connection pooling, no backup strategy |
+| **Security** | Potential SQL injection, no encryption, no input validation |
+| **Enterprise Gap** | Far fewer tables, modules, and integrations than real HR platforms |
  
-1. **Add a `users` table** with hashed passwords and role assignments to enable basic authentication and RBAC.
-2. **Implement a `leave_requests` table** to model leave management functionality with `status` (pending/approved/rejected) and `leave_type` attributes.
-3. **Add an `audit_log` table** with triggers to capture every INSERT, UPDATE, and DELETE operation on sensitive tables.
-4. **Create database views** such as `vw_department_summary` and `vw_employee_projects` to simplify common queries.
-5. **Add pagination** to the web interface so large datasets can be navigated in chunks rather than loaded all at once.
-6. **Implement a `performance_reviews` table** to track annual review scores per employee, enabling performance trend analysis over time.
-7. **Migrate to a backend API** (e.g., Node.js + Express or Python + FastAPI) to separate data access logic from the front-end presentation layer.
-8. **Add HTTPS support** by serving the web interface through a reverse proxy (e.g., Nginx) with a TLS certificate.
+Understanding and documenting these limitations is an important part of responsible database design and engineering practice. Recognizing where a simplified academic model ends and where a production-grade system begins is a key skill for any database systems practitioner.
+ 
 ---
  
-> **Previous:** [SQL Queries](sql-queries) | **Back to:** [Home](Home)
+*Documentation maintained as part of the CSE250 course project — GitHub Wiki.*
