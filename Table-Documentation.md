@@ -31,14 +31,7 @@ CREATE TABLE payroll (
     FOREIGN KEY (emp_id) REFERENCES employees(id)
 );
 
-CREATE TABLE employee_projects (
-    emp_id INT,
-    project_id INT,
-    PRIMARY KEY (emp_id, project_id),
-    FOREIGN KEY (emp_id) REFERENCES employees(id),
-    FOREIGN KEY (project_id) REFERENCES projects(project_id)
-);
-```
+``
 
 ---
 
