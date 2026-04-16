@@ -4,13 +4,13 @@
 
 | Section | Description |
 |--------|-------------|
-| [System Overview](#system-overview) | High level explanation of the system architecture |
-| [Database Architecture](#database-architecture) | Schema structure and entity design |
-| [Entity Relationships](#entity-relationships) | Relationships between core entities |
-| [Table Documentation](#table-documentation) | Detailed table definitions |
-| [SQL Queries](#sql-queries) | Example queries and database operations |
-| [System Limitations](#system-limitations) | Current constraints of the system |
-| [ES Modules & Vite Assignment](#es-modules--vite-assignment) | Documentation of the assignment using ES Modules and the Vite framework |
+| [System Overview](#system-overview) | Introduces the purpose and structure of the HR Management System, outlining the main entities such as employees, departments, and projects and how they conceptually represent organizational data. |
+| [Database Architecture](#database-architecture) | Describes the relational schema design used in the system, including how entities are translated into tables and how foreign keys enforce relationships between different components of the database. |
+| [Entity Relationships](#entity-relationships) | Explains the relationships between core entities, including one-to-many and many-to-many relationships, and how these connections reflect real organizational interactions between employees, departments, and projects. |
+| [Table Documentation](#table-documentation) | Provides detailed documentation for each table in the database, including attributes, primary keys, foreign keys, and the role each table plays within the overall schema design. |
+| [SQL Queries](#sql-queries) | Demonstrates how the database can be queried using SQL, including example queries for retrieving employee information, department data, and project assignments from the relational schema. |
+| [System Limitations](#system-limitations) | Discusses design constraints and simplifications made in the system, highlighting areas where the current implementation does not cover real-world HR features such as payroll, authentication, or employee tracking. |
+| [ES Modules & Vite Assignment](#es-modules--vite-assignment) | Documents the assignment demonstrating modern JavaScript development using ES Modules and the Vite framework, explaining how modular code structure and development tooling were used in the project. |
 
 ---
 
@@ -36,21 +36,6 @@ This project illustrates several core database design concepts:
 - Structured SQL querying for data retrieval  
 
 These concepts are demonstrated through the design of a database that manages employees, departments, and projects within an organization.
-
----
-
-## How to Read This Documentation
-
-The documentation is organized to follow the logical progression of database design.
-
-1. **System Overview** introduces the main entities represented in the system.  
-2. **Database Architecture** describes how the system is structured at the schema level.  
-3. **Entity Relationships** explains how entities interact with each other.  
-4. **Table Documentation** provides detailed descriptions of each table and its attributes.  
-5. **SQL Queries** demonstrates how information can be retrieved from the database.  
-6. **System Limitations** outlines constraints and simplifications made in the current design.
-
-Readers can navigate through the documentation sequentially or jump directly to sections using the navigation table above.
 
 ---
 
