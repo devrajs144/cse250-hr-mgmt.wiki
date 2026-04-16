@@ -241,3 +241,7 @@ No joins are performed. The raw composite key pairs and assignment dates are ret
 | Query 4 | 0 JOINs | `employee_projects` | Raw junction table data, composite key |
  
 These four queries collectively demonstrate the spectrum of SQL from simple table reads to multi-table analytical joins — providing a practical foundation for understanding how relational data can be queried for real-world HR reporting scenarios.
+
+---
+ 
+*Documentation maintained as part of the CSE250 course project — GitHub Wiki.*
