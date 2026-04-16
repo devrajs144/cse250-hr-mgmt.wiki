@@ -8,7 +8,7 @@
 | [Database Architecture](Database-Architecture) | Describes the relational schema design used in the system, including how entities are translated into tables and how foreign keys enforce relationships between different components of the database. |
 | [Entity Relationships](Entity-Relationships) | Explains the relationships between core entities, including one-to-many and many-to-many relationships, and how these connections reflect real organizational interactions between employees, departments, and projects. |
 | [Table Documentation](Table-Documentation) | Provides detailed documentation for each table in the database, including attributes, primary keys, foreign keys, and the role each table plays within the overall schema design. |
-| [SQL Queries](#sql-queries) | Demonstrates how the database can be queried using SQL, including example queries for retrieving employee information, department data, and project assignments from the relational schema. |
+| [SQL Queries](SQL-Queries) | Demonstrates how the database can be queried using SQL, including example queries for retrieving employee information, department data, and project assignments from the relational schema. |
 | [System Limitations](System-Limitations) | Discusses design constraints and simplifications made in the system, highlighting areas where the current implementation does not cover real-world HR features such as payroll, authentication, or employee tracking. |
 | [ES Modules & Vite Assignment](ES-Modules-and-Vite-Framework) | Documents the assignment demonstrating modern JavaScript development using ES Modules and the Vite framework, explaining how modular code structure and development tooling are used general. |
 
