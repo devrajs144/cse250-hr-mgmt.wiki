@@ -1,170 +1,135 @@
 # Database Architecture
-  
+ 
 ## Schema Design Principles
  
-The database schema for this HR Management System was designed following established relational database design principles. The goal was to create a schema that is both conceptually clear and technically correct, making it suitable for an academic demonstration of relational modelling.
+The `cse250_hr` database was designed with clarity, normalization, and instructional value as core priorities. The following principles guided the schema construction:
  
-The following design principles guided the schema construction:
+### 1. Normalization (1NF → 3NF)
  
-
-### 1. Single Responsibility per Table
+The schema adheres to the principles of relational normalization:
  
-Each table is designed to represent exactly **one conceptual entity** or **one relationship**. This prevents data anomalies during insertions, updates, and deletions.
+- **First Normal Form (1NF):** Every column holds atomic (indivisible) values. There are no repeating groups or arrays in any table.
+- **Second Normal Form (2NF):** All non-key attributes in each table are fully functionally dependent on the entire primary key. This is especially relevant in the `employee_projects` table, where `assigned_date` depends on the full composite key `(employee_id, project_id)`.
+- **Third Normal Form (3NF):** No transitive dependencies exist. For example, salary data is stored in `employees` rather than duplicated in `payroll`; `payroll.amount` represents an independent transaction amount.
+### 2. Separation of Concerns
  
-### 2. Surrogate Primary Keys
+Each table represents exactly one real-world concept:
  
-Every entity table uses a simple integer surrogate primary key (`id`) rather than natural keys such as names or email addresses. This approach avoids issues with key updates and non-unique natural identifiers.
- 
-### 3. Explicit Foreign Key Declarations
- 
-All cross-table references are enforced through explicit `FOREIGN KEY` constraints rather than relying on application-level logic. This ensures referential integrity at the database engine level.
- 
-### 4. Minimal Redundancy
- 
-No data is stored in more than one location. For example, the department name appears only in the `departments` table. Any query requiring an employee's department name must join the two tables — a deliberate design choice that enforces normalized structure.
- 
----
- 
-## Table Selection Rationale
- 
-The four tables in this schema were selected to model the minimum viable relational structure for an HR system while demonstrating the full range of relationship types.
- 
-| Table | Rationale |
+| Table | Represents |
 |---|---|
-| `departments` | Represents organizational divisions. Every employee must belong to a department, making this the foundational reference table. |
-| `employees` | The central entity of the HR system. Contains personal, role, and compensation data for each staff member. References `departments`. |
-| `projects` | Represents organizational initiatives. Projects exist independently of departments, allowing cross-departmental participation. |
-| `employee_projects` | A junction table that resolves the many-to-many relationship between employees and projects. Without this table, the relationship could not be correctly represented in a relational schema. |
+| `departments` | Organizational divisions |
+| `employees` | Individual staff members |
+| `projects` | Company initiatives or tasks |
+| `payroll` | Financial payment transactions |
+| `employee_projects` | Assignment of employees to projects |
  
-This set of four tables covers three distinct relationship types — one-to-many (departments → employees), many-to-many (employees ↔ projects), and the implicit one-to-one conceptual relationship within each entity — making it a well-rounded demonstration schema.
+This clean separation prevents data redundancy and makes the schema easier to query, extend, and maintain.
  
----
+### 3. Use of AUTO_INCREMENT Primary Keys
  
-## Schema Diagram
+All standalone tables use `INT PRIMARY KEY AUTO_INCREMENT`, which ensures:
  
-The following Mermaid diagram illustrates the full database schema, including all tables, their attributes, data types, and the relationships between them.
+- Unique row identification without manual key management
+- Compatibility with foreign key references from related tables
+- Consistent and predictable row ordering
+### 4. Composite Primary Keys for Junction Tables
  
-```mermaid
-erDiagram
-    DEPARTMENTS {
-        int id PK
-        varchar name
-    }
+The `employee_projects` table uses a **composite primary key** `(employee_id, project_id)`. This design:
  
-    EMPLOYEES {
-        int id PK
-        varchar full_name
-        varchar role
-        int department_id FK
-        decimal salary
-    }
+- Prevents duplicate assignment records (an employee cannot be assigned to the same project twice)
+- Naturally enforces uniqueness at the relationship level
+- Avoids the need for a surrogate key in a junction table
+### 5. Appropriate Data Types
  
-    PROJECTS {
-        int id PK
-        varchar project_name
-        decimal budget
-    }
- 
-    EMPLOYEE_PROJECTS {
-        int employee_id FK
-        int project_id FK
-    }
- 
-    DEPARTMENTS ||--o{ EMPLOYEES : "has"
-    EMPLOYEES }o--o{ PROJECTS : "assigned to"
-    EMPLOYEES ||--o{ EMPLOYEE_PROJECTS : "participates"
-    PROJECTS ||--o{ EMPLOYEE_PROJECTS : "includes"
-```
- 
-> **Note:** GitHub renders Mermaid diagrams natively in Markdown files when placed inside ` ```mermaid ` fenced code blocks.
- 
-### Diagram Explanation
- 
-- **DEPARTMENTS → EMPLOYEES:** A one-to-many relationship. One department can have many employees, but each employee belongs to exactly one department. This is enforced by the `department_id` foreign key in the `employees` table.
-- **EMPLOYEES ↔ PROJECTS (via EMPLOYEE_PROJECTS):** A many-to-many relationship. An employee can be assigned to multiple projects, and a project can include multiple employees. The `employee_projects` table stores each unique employee–project pairing.
-- **EMPLOYEE_PROJECTS:** Contains exactly two foreign key columns — `employee_id` and `project_id`. Together, these form a composite primary key that guarantees uniqueness of each assignment record.
----
- 
-## Referential Integrity and Foreign Key Constraints
- 
-**Referential integrity** is the property of a relational database that guarantees every foreign key value corresponds to an existing primary key in the referenced table. In this schema, referential integrity is enforced in two places:
- 
-### employees.department_id → departments.id
- 
-```sql
-ALTER TABLE employees
-ADD CONSTRAINT fk_employee_department
-FOREIGN KEY (department_id) REFERENCES departments(id)
-ON DELETE RESTRICT
-ON UPDATE CASCADE;
-```
- 
-- **Effect:** An employee cannot be assigned to a department that does not exist in the `departments` table.
-- **ON DELETE RESTRICT:** If a department is deleted, the operation will fail if any employees still reference that department. This prevents orphaned employee records.
-- **ON UPDATE CASCADE:** If a department's primary key is updated (rare in practice), all referencing `department_id` values in `employees` are automatically updated to match.
-### employee_projects (employee_id, project_id) → employees.id, projects.id
- 
-```sql
-ALTER TABLE employee_projects
-ADD CONSTRAINT fk_ep_employee
-FOREIGN KEY (employee_id) REFERENCES employees(id)
-ON DELETE CASCADE;
- 
-ALTER TABLE employee_projects
-ADD CONSTRAINT fk_ep_project
-FOREIGN KEY (project_id) REFERENCES projects(id)
-ON DELETE CASCADE;
-```
- 
-- **Effect:** No assignment record can reference a non-existent employee or project.
-- **ON DELETE CASCADE:** If an employee or project is deleted, all related assignment records in `employee_projects` are automatically removed. This keeps the junction table clean and consistent.
-### Why Referential Integrity Matters
- 
-Without foreign key constraints, it would be possible to:
-- Add an employee with a `department_id` of 99 even though department 99 does not exist.
-- Delete a project while leaving behind orphaned assignment records in `employee_projects`.
-- Produce incorrect query results, such as NULL-joined rows in reports.
-Enforcing referential integrity at the database level — rather than relying solely on application code — is a fundamental best practice in relational database design.
- 
----
- 
-## Relationship to Real HR Systems
- 
-While this schema is intentionally simplified for academic purposes, it mirrors the **conceptual core** found in enterprise HR management platforms such as SAP SuccessFactors, Workday, or Oracle HCM.
- 
-| This Schema | Real Enterprise HR System Equivalent |
+| Column Type | Usage in Schema |
 |---|---|
-| `departments` table | Organizational unit / cost centre hierarchy |
-| `employees` table | Employee master record (with hundreds of additional attributes) |
-| `projects` table | Project or work order tracking module |
-| `employee_projects` | Resource assignment / staffing module |
-| `salary` column in employees | Compensation management sub-module |
+| `INT` | IDs and foreign keys |
+| `VARCHAR(n)` | Names, roles, and labels |
+| `DECIMAL(10,2)` | Salary and payroll amounts |
+| `DECIMAL(15,2)` | Project budgets (larger scale) |
+| `DATE` | Payment dates and assignment dates |
  
-Real HR systems extend these core entities significantly. For example, the `employees` table in a production system might include: date of birth, national ID, emergency contacts, employment type, work location, reporting manager (self-referential foreign key), benefits enrollment, performance ratings, and much more.
+---
  
-The academic schema isolates the **structural core** — entities, relationships, and constraints — and excludes operational complexity that would obscure the relational design concepts being demonstrated.
+## Why These Tables Were Selected
+ 
+The five tables in `cse250_hr` were selected to represent the minimum viable data model for a functional HR system while covering the key relational concepts required for the course:
+ 
+### `departments`
+Departments are the top-level organizational unit. Every employee must belong to a department. This table serves as the parent in a one-to-many relationship with `employees`, making it a natural anchor for referential integrity demonstration.
+ 
+### `employees`
+The central entity of the system. Employees have names, roles, salaries, and department assignments. The `employees` table participates in relationships with `departments` (via `dept_id`), `payroll` (via `id`), and `employee_projects` (via `id`), making it the hub of the schema.
+ 
+### `projects`
+Projects represent company initiatives that employees can contribute to. Including `projects` allows the schema to demonstrate a **many-to-many** relationship — a critical concept in relational modeling that requires a junction table to resolve properly.
+ 
+### `payroll`
+The `payroll` table models financial transactions as a separate concern from employee salary. While `employees.salary` stores the standard compensation amount, `payroll` records actual disbursement events with specific dates and amounts. This separation reflects real-world payroll systems where multiple transactions may occur per employee over time.
+ 
+### `employee_projects`
+This is the junction table that resolves the many-to-many relationship between `employees` and `projects`. It stores the `employee_id`, `project_id`, and `assigned_date` for each assignment. Its composite primary key prevents duplicate entries.
+ 
+---
+ 
+## Relationship to Real HR Management Systems
+ 
+While this system is simplified for academic purposes, its structure mirrors the data models found in enterprise-grade HR software. The following table compares the academic model against real-world equivalents:
+ 
+| `cse250_hr` Component | Real HR System Equivalent |
+|---|---|
+| `departments` table | Organizational unit / cost center master |
+| `employees` table | Employee master record (HCM core) |
+| `employees.salary` | Base compensation record |
+| `payroll` table | Payroll run / pay slip transaction log |
+| `projects` table | Project/program registry |
+| `employee_projects` | Resource allocation or staffing assignment module |
+ 
+Real HR systems such as SAP SuccessFactors, Workday, or Oracle HCM contain hundreds of tables and modules. The `cse250_hr` schema captures the relational essence of these systems — departments, employees, compensation, and project assignments — in a form suitable for learning and demonstration.
+ 
+---
+ 
+## Referential Integrity and Foreign Keys
+ 
+Referential integrity is one of the most important properties of a well-designed relational database. It ensures that relationships between tables remain consistent — no record in a child table can reference a non-existent record in a parent table.
+ 
+The `cse250_hr` schema enforces referential integrity through the following foreign key constraints:
+ 
+### Foreign Key Relationships
+ 
+| Child Table | Foreign Key Column | Parent Table | Referenced Column |
+|---|---|---|---|
+| `employees` | `dept_id` | `departments` | `dept_id` |
+| `payroll` | `emp_id` | `employees` | `id` |
+| `employee_projects` | `employee_id` | `employees` | `id` |
+| `employee_projects` | `project_id` | `projects` | `project_id` |
+ 
+### What These Constraints Enforce
+ 
+- **`employees.dept_id → departments.dept_id`:** An employee cannot be assigned to a department that does not exist. If a department is deleted, MySQL will reject the operation if any employees are still assigned to it (unless `ON DELETE CASCADE` is specified).
+- **`payroll.emp_id → employees.id`:** A payroll record cannot be created for an employee who does not exist in the `employees` table.
+- **`employee_projects.employee_id → employees.id`:** Only existing employees can be assigned to projects.
+- **`employee_projects.project_id → projects.project_id`:** Only existing projects can receive employee assignments.
+These constraints prevent **orphan records** — rows in child tables that reference deleted or non-existent parent rows — maintaining the logical consistency of the entire database.
  
 ---
  
 ## Derived and Computed Values
  
-The database does not store computed values directly. Instead, **aggregate values** are derived at query time using SQL functions. This is a deliberate design choice that ensures data consistency — computed values are always calculated from the current state of the base tables rather than being stored separately and potentially becoming stale.
+The `cse250_hr` schema does not store computed values as columns. Instead, derived metrics are calculated at query time using SQL aggregate functions and JOIN operations. This approach keeps the schema lean and avoids data redundancy.
  
-### Example 1: Employee Count per Department
+### Example 1 — Employee Count Per Department
  
 ```sql
-SELECT
-    d.name AS department,
-    COUNT(e.id) AS headcount
+SELECT d.dept_name, COUNT(e.id) AS employee_count
 FROM departments d
-LEFT JOIN employees e ON e.department_id = d.id
-GROUP BY d.id, d.name
-ORDER BY headcount DESC;
+LEFT JOIN employees e ON d.dept_id = e.dept_id
+GROUP BY d.dept_name;
 ```
  
 **Expected Output:**
  
-| department | headcount |
+| dept_name | employee_count |
 |---|---|
 | IT | 4 |
 | HR | 3 |
@@ -172,71 +137,89 @@ ORDER BY headcount DESC;
 | Engineering | 0 |
 | Marketing | 0 |
  
-This is the query that powers the **Headcount** column shown in the Departments view of the web interface.
- 
----
- 
-### Example 2: Total Payroll per Department
+### Example 2 — Total Payroll Per Department
  
 ```sql
-SELECT
-    d.name AS department,
-    COALESCE(SUM(e.salary), 0) AS total_payroll
+SELECT d.dept_name, SUM(p.amount) AS total_payroll
 FROM departments d
-LEFT JOIN employees e ON e.department_id = d.id
-GROUP BY d.id, d.name
-ORDER BY total_payroll DESC;
+JOIN employees e ON d.dept_id = e.dept_id
+JOIN payroll p ON e.id = p.emp_id
+GROUP BY d.dept_name;
 ```
  
-**Expected Output:**
- 
-| department | total_payroll |
-|---|---|
-| IT | 380000 |
-| Finance | 260000 |
-| HR | 195000 |
-| Engineering | 0 |
-| Marketing | 0 |
- 
-> `COALESCE` is used here to replace NULL with 0 for departments that have no employees.
- 
----
- 
-### Example 3: Project Participation Count
+### Example 3 — Number of Employees Per Project
  
 ```sql
-SELECT
-    p.project_name,
-    COUNT(ep.employee_id) AS assigned_employees
-FROM projects p
-LEFT JOIN employee_projects ep ON ep.project_id = p.id
-GROUP BY p.id, p.project_name;
+SELECT pr.project_name, COUNT(ep.employee_id) AS assigned_employees
+FROM projects pr
+JOIN employee_projects ep ON pr.project_id = ep.project_id
+GROUP BY pr.project_name;
 ```
  
-This query computes how many employees are assigned to each project — a useful metric for project staffing analysis.
+These derived queries demonstrate how useful business metrics — headcount by department, payroll cost breakdowns, project staffing levels — can be generated from the normalized schema without ever storing redundant computed columns.
  
 ---
  
-## Data Flow Overview
+## Schema Diagram
  
-The diagram below illustrates how data flows from the base tables through SQL queries to the web interface output.
+The following Mermaid diagram illustrates the five-table schema of the `cse250_hr` database, showing all columns and their relationships:
  
 ```mermaid
-flowchart LR
-    A[(departments)] -->|JOIN| C[SQL Query Engine]
-    B[(employees)] -->|JOIN| C
-    D[(projects)] -->|JOIN| C
-    E[(employee_projects)] -->|JOIN| C
-    C -->|Result Sets| F[Web Interface]
-    F --> G[Departments View]
-    F --> H[Employees View]
-    F --> I[Projects View]
-    F --> J[Payroll View]
+erDiagram
+    departments {
+        INT dept_id PK
+        VARCHAR dept_name
+    }
+ 
+    employees {
+        INT id PK
+        VARCHAR full_name
+        VARCHAR role
+        INT dept_id FK
+        DECIMAL salary
+    }
+ 
+    projects {
+        INT project_id PK
+        VARCHAR project_name
+        DECIMAL budget
+    }
+ 
+    payroll {
+        INT transaction_id PK
+        INT emp_id FK
+        DATE payment_date
+        DECIMAL amount
+    }
+ 
+    employee_projects {
+        INT employee_id FK
+        INT project_id FK
+        DATE assigned_date
+    }
+ 
+    departments ||--o{ employees : "has"
+    employees ||--o{ payroll : "receives"
+    employees }o--o{ projects : "assigned via employee_projects"
+    employee_projects }o--|| employees : "employee_id"
+    employee_projects }o--|| projects : "project_id"
 ```
  
-- Raw data lives in the four relational tables.
-- SQL queries join, filter, and aggregate this data to produce meaningful result sets.
-- The web interface renders these result sets as formatted tables in the browser.
+### Diagram Notes
+ 
+- `departments` → `employees`: One department can have many employees (one-to-many).
+- `employees` → `payroll`: One employee can have many payroll transactions (one-to-many).
+- `employees` ↔ `projects`: Many employees can be assigned to many projects, resolved through `employee_projects` (many-to-many).
+- The `employee_projects` table holds the composite key `(employee_id, project_id)` and the `assigned_date` attribute.
 ---
  
-> **Previous:** [System Overview](system-overview) | **Next:** [Entity Relationships →](entity-relationships)
+## Summary
+ 
+The `cse250_hr` database architecture is built around five normalized relational tables connected through well-defined foreign key relationships. The schema prioritizes simplicity, correctness, and instructional clarity — demonstrating normalization, referential integrity, junction table design, and SQL-based derivation of business metrics. While simplified compared to enterprise HR systems, it accurately reflects the structural patterns used in production database design.
+ 
+For a detailed breakdown of each table's columns and constraints, see the [Table Documentation](table-documentation) page.
+ 
+---
+ 
+*Documentation maintained as part of the CSE250 course project — GitHub Wiki.*
+ 
