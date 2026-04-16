@@ -10,6 +10,7 @@
 | [Table Documentation](#table-documentation) | Detailed table definitions |
 | [SQL Queries](#sql-queries) | Example queries and database operations |
 | [System Limitations](#system-limitations) | Current constraints of the system |
+| [ES Modules & Vite Assignment](#es-modules--vite-assignment) | Documentation of the assignment using ES Modules and the Vite framework |
 
 ---
 
