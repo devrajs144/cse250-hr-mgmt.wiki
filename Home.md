@@ -2,105 +2,65 @@
 
 ## Quick Navigation
 
-- [System Overview](System-Overview)
-- [ER Model](ER-Model)
-- [Table Documentation](Table-Documentation)
+| Section | Description |
+|--------|-------------|
+| [System Overview](#system-overview) | High level explanation of the system architecture |
+| [Database Architecture](#database-architecture) | Schema structure and entity design |
+| [Entity Relationships](#entity-relationships) | Relationships between core entities |
+| [Table Documentation](#table-documentation) | Detailed table definitions |
+| [SQL Queries](#sql-queries) | Example queries and database operations |
+| [System Limitations](#system-limitations) | Current constraints of the system |
 
 ---
 
-Welcome to the technical documentation of the HR Management System developed for the CSE250 – Database Management Systems course.
+## Purpose of This Documentation
 
-This Wiki focuses on the internal database design, modeling decisions, and technical implementation details of the system.
+This wiki provides the **technical documentation for the HR Management System database design**.
 
----
+The goal of the project is to model a simplified organizational structure using a relational database.  
+The documentation focuses on explaining how different components of the system are represented within the database and how they interact through defined relationships.
 
-## 1. Scope of the Project
-
-This project models the database layer of an organizational Human Resource system.  
-The implementation is limited to relational database design and SQL-based data management.
-
-The system focuses on structured storage and retrieval of HR-related data and does not include:
-
-- Authentication system  
-- Role-based access control  
-- Payroll automation logic  
-- Web deployment  
-
-The objective is to demonstrate database engineering principles rather than full software development.
+Rather than describing application behavior, this documentation focuses specifically on the **data model and its implementation**.
 
 ---
 
-## 2. Design Philosophy
+## Concepts Demonstrated
 
-The database was designed with the following principles:
+This project illustrates several core database design concepts:
 
-- Clear entity separation  
-- Minimal redundancy  
-- Strong referential integrity  
-- Logical grouping of HR functions  
-- Scalability for future modules  
+- Relational data modeling  
+- Entity and relationship representation  
+- Primary and foreign key constraints  
+- Many-to-many relationship mapping using junction tables  
+- Structured SQL querying for data retrieval  
 
-All entities were modeled based on real-world organizational structure to ensure practical relevance.
-
----
-
-## 3. Modeling Assumptions
-
-The following assumptions were made during schema design:
-
-- Each employee belongs to exactly one department.  
-- Each employee is assigned one primary job role.  
-- Salary records are stored separately to allow historical tracking.  
-- Attendance is recorded daily per employee.  
-- Department and role data are predefined administrative entities.  
-
-These assumptions helped simplify relationship mapping and constraint implementation.
+These concepts are demonstrated through the design of a database that manages employees, departments, and projects within an organization.
 
 ---
 
-## 4. System Limitations
+## How to Read This Documentation
 
-This version of the system:
+The documentation is organized to follow the logical progression of database design.
 
-- Does not support multi-branch organizations  
-- Does not implement complex payroll calculations  
-- Does not track leave balances in detail  
-- Does not include audit logging  
-- Does not implement transaction-level concurrency control beyond default DB behavior  
+1. **System Overview** introduces the main entities represented in the system.  
+2. **Database Architecture** describes how the system is structured at the schema level.  
+3. **Entity Relationships** explains how entities interact with each other.  
+4. **Table Documentation** provides detailed descriptions of each table and its attributes.  
+5. **SQL Queries** demonstrates how information can be retrieved from the database.  
+6. **System Limitations** outlines constraints and simplifications made in the current design.
 
-These limitations provide opportunities for future expansion.
-
----
-
-## 5. Academic Deliverables Covered
-
-This project demonstrates:
-
-- Entity–Relationship modeling  
-- Relational schema translation  
-- Normalization up to Third Normal Form (3NF)  
-- Primary and foreign key implementation  
-- Constraint design  
-- Multi-table join queries  
-- Aggregate and analytical SQL queries  
-
-Detailed explanations are provided in the respective Wiki sections.
+Readers can navigate through the documentation sequentially or jump directly to sections using the navigation table above.
 
 ---
 
-## 6. Repository Structure
+## Scope of the System
 
-The repository is organized as follows:
+The database models a simplified HR environment with the following scope:
 
-- `/sql/` – Database schema and query scripts  
-- `/docs/` – Diagrams and design files  
-- `/screenshots/` – Output samples and testing evidence  
-- `README.md` – General project summary  
-- `Wiki` – Detailed technical documentation  
+- Employees belong to organizational departments  
+- Departments represent structural divisions within the company  
+- Projects represent tasks or initiatives employees may participate in  
+
+The system focuses strictly on **data organization and relational structure**, without implementing application-level functionality such as payroll systems, authentication, or scheduling tools.
 
 ---
-
-## Contributors
-
-- Devraj Sangharajka (AU2420181)  
-- Dvij Desai (AU2420139)  
